@@ -1,0 +1,6 @@
+{
+  "name": "Detektif Sel: Lab Maya IPA Kelas 8",
+  "description": "Media pembelajaran interaktif STEM/STEAM dengan Lab Maya mikroskop dan sel 3D untuk topik Pengenalan Sel pada Makhluk Hidup SMP Kelas 8.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

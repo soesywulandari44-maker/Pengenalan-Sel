@@ -1,0 +1,3749 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Detektif Sel: Lab Maya Pengenalan Sel SMP Kelas 8</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- jsPDF & AutoTable dari cdnjs dengan versi tetap -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --bg-canvas: #f2f7ff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #e8f0fe;
+      --bg-mint: #ecfdf5;
+      --bg-amber: #fffbeb;
+      --bg-rose: #fff1f2;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --border-soft: #cbd5e1;
+      --border-strong: #94a3b8;
+      --accent-blue: #2563eb;
+      --accent-blue-dark: #1d4ed8;
+      --accent-green: #059669;
+      --accent-green-dark: #047857;
+      --accent-amber: #d97706;
+      --accent-amber-dark: #b45309;
+      --accent-rose: #e11d48;
+      --accent-cyan: #0891b2;
+      --shadow-3d: 0 6px 0 #cbd5e1, 0 12px 24px rgba(15, 23, 42, 0.08);
+      --shadow-3d-sm: 0 4px 0 #cbd5e1, 0 6px 14px rgba(15, 23, 42, 0.06);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --base-size: 16px;
+    }
+
+    html.font-sm { --base-size: 14px; }
+    html.font-md { --base-size: 16px; }
+    html.font-lg { --base-size: 18px; }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: var(--base-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(37, 99, 235, 0.08), transparent 34%),
+        radial-gradient(circle at 88% 14%, rgba(5, 150, 105, 0.09), transparent 36%),
+        radial-gradient(circle at 75% 88%, rgba(217, 119, 6, 0.07), transparent 35%),
+        var(--bg-canvas);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--accent-amber);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      margin: 0 0 0.5rem 0;
+      line-height: 1.25;
+      color: var(--text-primary);
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0 0 0.85rem 0;
+      color: var(--text-secondary);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* Top Header - 3 zone ringkas */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 2px solid #dbeafe;
+      padding: 0.65rem 1rem;
+    }
+
+    .top-bar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent-blue);
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .progress-summary {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 110px;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #059669);
+      transition: width 250ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    /* Tactile 3D Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 44px;
+      padding: 0.55rem 1.15rem;
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9375rem;
+      border-radius: var(--radius-sm);
+      border: 2px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 140ms ease, background-color 140ms ease;
+      text-decoration: none;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 0 #1e40af;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+    }
+    .btn-primary:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1e40af;
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      border-color: #047857;
+      box-shadow: 0 4px 0 #065f46;
+    }
+    .btn-success:hover:not(:disabled) {
+      background: linear-gradient(180deg, #059669 0%, #047857 100%);
+    }
+    .btn-success:active:not(:disabled) {
+      box-shadow: 0 1px 0 #065f46;
+    }
+
+    .btn-amber {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #ffffff;
+      border-color: #b45309;
+      box-shadow: 0 4px 0 #92400e;
+    }
+    .btn-amber:active:not(:disabled) {
+      box-shadow: 0 1px 0 #92400e;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-primary);
+      border-color: var(--border-soft);
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: var(--border-strong);
+    }
+    .btn-secondary:active:not(:disabled) {
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fda4af;
+      box-shadow: 0 3px 0 #fda4af;
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    /* Main Container */
+    .app-shell {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 3.5rem;
+    }
+
+    /* Stepper / Peta Misi */
+    .mission-map {
+      background: var(--bg-surface);
+      border: 2px solid #dbeafe;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3d-sm);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1.5rem;
+      overflow-x: auto;
+    }
+
+    .stepper-list {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: max-content;
+      list-style: none;
+      margin: 0;
+      padding: 0.15rem 0;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.45rem 0.8rem;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: #93c5fd;
+      background: #eff6ff;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .step-btn.is-active {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+      box-shadow: 0 3px 0 #1e40af;
+    }
+
+    .step-btn.is-done:not(.is-active) {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .step-btn.is-active .step-num {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .step-btn.is-done:not(.is-active) .step-num {
+      background: #059669;
+      color: #ffffff;
+    }
+
+    /* 3D Surface Cards */
+    .card-3d {
+      background: var(--bg-surface);
+      border: 2px solid #dbeafe;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-3d);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+      .card-3d {
+        padding: 2rem;
+      }
+    }
+
+    .stage-kicker {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stage-title {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      margin-bottom: 0.65rem;
+    }
+
+    /* Mascot Callout (No thick border-l-4!) */
+    .mascot-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 0 #dbeafe;
+    }
+
+    .mascot-avatar {
+      width: 72px;
+      height: 72px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent-blue);
+      box-shadow: 0 4px 0 #93c5fd;
+      background: #ffffff;
+    }
+
+    .mascot-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      color: var(--accent-blue-dark);
+      font-size: 0.95rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .mascot-text {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    /* Grid Helpers */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (min-width: 860px) {
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .sandbox-split {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (min-width: 960px) {
+      .sandbox-split {
+        grid-template-columns: 1.25fr 1fr;
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    @media (min-width: 720px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    /* Form Controls (without <form>) */
+    .field-group {
+      margin-bottom: 1.15rem;
+    }
+
+    .field-label {
+      display: block;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.35rem;
+      font-size: 0.95rem;
+    }
+
+    .field-hint {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .input-control, .select-control, .textarea-control {
+      width: 100%;
+      padding: 0.7rem 0.9rem;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--text-primary);
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+
+    .input-control:focus, .select-control:focus, .textarea-control:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    }
+
+    .textarea-control {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    /* Segmented Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      background: #e2e8f0;
+      padding: 0.35rem;
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 0.5rem 0.9rem;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease;
+    }
+
+    .tab-btn.is-active {
+      background: #ffffff;
+      color: var(--accent-blue-dark);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Interactive Tile / Choice Cards */
+    .choice-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      min-height: 48px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 #cbd5e1;
+      cursor: pointer;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      transition: transform 120ms ease, border-color 120ms ease, background-color 120ms ease;
+    }
+
+    .choice-card:hover {
+      border-color: #60a5fa;
+      background: #f8fafc;
+    }
+
+    .choice-card.is-selected {
+      border-color: var(--accent-blue);
+      background: #eff6ff;
+      box-shadow: 0 3px 0 #93c5fd;
+    }
+
+    .choice-card.is-correct {
+      border-color: var(--accent-green);
+      background: #ecfdf5;
+      box-shadow: 0 3px 0 #6ee7b7;
+    }
+
+    .choice-card.is-wrong {
+      border-color: var(--accent-rose);
+      background: #fff1f2;
+      box-shadow: 0 3px 0 #fda4af;
+    }
+
+    /* Sub-panels inside card (whitespace + hairline border, no heavy nesting) */
+    .panel-soft {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 1.1rem;
+    }
+
+    .panel-assumption {
+      background: #fffbeb;
+      border: 1.5px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      font-size: 0.88rem;
+      color: #78350f;
+    }
+
+    /* Microscope Stage */
+    .microscope-stage {
+      background: #0f172a;
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      border: 3px solid #334155;
+      box-shadow: 0 8px 0 #1e293b, 0 14px 28px rgba(15, 23, 42, 0.25);
+      color: #f8fafc;
+    }
+
+    .eyepiece-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto 0.85rem;
+      border-radius: 50%;
+      padding: 10px;
+      background: linear-gradient(145deg, #334155, #0f172a);
+      box-shadow: inset 0 4px 12px rgba(0, 0, 0, 0.65), 0 0 0 4px #1e293b;
+    }
+
+    canvas.microscope-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+      background: #f1f5f9;
+    }
+
+    .metric-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    @media (min-width: 560px) {
+      .metric-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      display: block;
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 1rem;
+      color: #ffffff;
+    }
+
+    /* Sliders */
+    .range-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* Data Table */
+    .table-scroll {
+      overflow-x: auto;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: left;
+    }
+
+    table.data-table th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      padding: 0.7rem 0.75rem;
+      border-bottom: 2px solid #bfdbfe;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1px solid #e2e8f0;
+      color: var(--text-primary);
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Feedback Banners */
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-top: 0.85rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      border: 2px solid transparent;
+    }
+
+    .feedback-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+
+    .feedback-warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+
+    .feedback-err {
+      background: #fff1f2;
+      color: #9f1239;
+      border-color: #fda4af;
+    }
+
+    /* 3D Cell SVG interactive hotspots */
+    .organelle-node {
+      cursor: pointer;
+      transition: transform 150ms ease, filter 150ms ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .organelle-node:hover, .organelle-node:focus-visible {
+      transform: scale(1.06);
+      filter: drop-shadow(0 4px 8px rgba(37, 99, 235, 0.35));
+    }
+
+    /* Footer nav */
+    .stage-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 1.75rem;
+      padding-top: 1.25rem;
+      border-top: 2px dashed #e2e8f0;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+      max-width: 520px;
+      width: 100%;
+      padding: 1.5rem;
+    }
+
+    /* Confetti canvas overlay */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 70;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .badge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .badge-tile {
+      border: 2px solid #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+      text-align: center;
+      background: #f8fafc;
+      transition: transform 150ms ease;
+    }
+
+    .badge-tile.is-unlocked {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      box-shadow: 0 4px 0 #fcd34d;
+    }
+
+    .chart-wrap {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 0.85rem;
+    }
+
+    canvas#dataChartCanvas {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    @media (max-width: 640px) {
+      .progress-summary {
+        display: none;
+      }
+      .top-bar-inner {
+        gap: 0.5rem;
+      }
+      .btn-sm {
+        padding: 0.35rem 0.55rem;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <audio id="bgMusic" loop preload="auto" src="/assets/aistudio/Jung_Kook_-__Dreamers__FIFA_World_Cup_2022__Karaoke_Version__e28c8f00.mp3"></audio>
+
+  <!-- TOP BAR -->
+  <header class="top-bar">
+    <div class="top-bar-inner">
+      <div class="brand-title">
+        <span aria-hidden="true">🔬</span>
+        <span>Detektif Sel · IPA 8</span>
+      </div>
+
+      <div class="progress-summary" aria-label="Progres Misi">
+        <span id="headerScoreText" class="tabular-nums"><strong>0</strong> Poin</span>
+        <span aria-hidden="true">·</span>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="headerProgressBar">
+          <div class="progress-fill" id="headerProgressFill"></div>
+        </div>
+        <span id="headerProgressLabel" class="tabular-nums">0%</span>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="btnFontCycle" title="Ubah ukuran teks" aria-label="Ubah ukuran teks">A+</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnSoundToggle" aria-label="Suara aktif, klik untuk bisukan">🔊 Suara</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnResetAsk" aria-label="Mulai ulang seluruh misi">↺ Ulang</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="app-shell">
+    <!-- Peta Misi / Stepper -->
+    <nav class="mission-map" aria-label="Peta Tahap Misi">
+      <ol class="stepper-list" id="stepperList"></ol>
+    </nav>
+
+    <!-- Dynamic Stage Container -->
+    <section id="stageContainer" aria-live="polite"></section>
+  </main>
+
+  <!-- Modal Konfirmasi Mulai Ulang -->
+  <div id="resetModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h2 id="resetModalTitle">Mulai Ulang Misi?</h2>
+      <p>Semua data identitas, catatan lab maya, grafik, dan jawabanmu akan dihapus dari penyimpanan perangkat ini.</p>
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.25rem;">
+        <button type="button" class="btn btn-secondary" id="btnResetCancel">Batal</button>
+        <button type="button" class="btn btn-danger" id="btnResetConfirm">Ya, Hapus &amp; Mulai Ulang</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * KONFIGURASI UTAMA MEDIA PEMBELAJARAN (MUDAH DIEDIT GURU)
+     * =========================================================================
+     * Guru dapat mengubah judul, tujuan pembelajaran, parameter lab maya,
+     * data organel, kasus desain, dan soal evaluasi di objek APP_CONFIG ini.
+     */
+    const APP_CONFIG = {
+      appTitle: "Detektif Sel: Lab Maya Pengenalan Sel",
+      subject: "IPA · SMP Kelas 8 · Fase D",
+      topic: "Pengenalan Sel pada Makhluk Hidup",
+      storageKey: "detektif_sel_ipa8_v1",
+      learningObjectives: [
+        "1.1 Mendeskripsikan sel sebagai unit terkecil penyusun makhluk hidup.",
+        "1.2 Membandingkan perbesaran dan resolusi gambar pada mikroskop.",
+        "1.3 Menganalisis perbedaan dan persamaan sel hewan dan sel tumbuhan.",
+        "1.4 Mendeskripsikan konsep spesialisasi sel dalam membentuk organisme."
+      ],
+      stages: [
+        { id: 0, short: "Identitas", title: "Briefing Kasus & Identitas Detektif" },
+        { id: 1, short: "Misi 1 · Masalah", title: "Misi 1: Temukan Masalah di Sekitar Kita" },
+        { id: 2, short: "Misi 2 · Konsep", title: "Misi 2: Bedah Sel 3D & Spesialisasi" },
+        { id: 3, short: "Misi 3 · Lab Maya", title: "Misi 3: Lab Maya Mikroskop Detektif" },
+        { id: 4, short: "Misi 4 · Olah Data", title: "Misi 4: Olah Data & Grafik Mikroskopi" },
+        { id: 5, short: "Misi 5 · Solusi", title: "Misi 5: Rancang Solusi Bio-Inovasi" },
+        { id: 6, short: "Misi 6 · Simpulan", title: "Misi 6: Simpulkan & Refleksi Diri" },
+        { id: 7, short: "Misi 7 · Evaluasi", title: "Misi 7: Uji Kasus Detektif" },
+        { id: 8, short: "Rekap & PDF", title: "Rekap Kasus, Lencana & Unduh LKPD PDF" }
+      ],
+      // Model Ilmiah Mikroskop Cahaya Majemuk
+      // M_total = M_okuler * M_objektif
+      // Diameter Medan Pandang (FOV) dalam mikrometer: FOV = FIELD_NUMBER_UM / M_total
+      // Batas Resolusi Mikroskop Cahaya standar sekolah = 0.25 um (250 nm)
+      microscopeModel: {
+        fieldNumberUm: 18000, // 18 mm = 18000 mikrometer standar okuler 10x
+        lightResolutionLimitUm: 0.25,
+        electronResolutionLimitUm: 0.002,
+        eyepieceOptions: [5, 10, 15],
+        objectiveOptions: [4, 10, 40, 100],
+        specimens: [
+          {
+            id: "bawang",
+            name: "Sel Epidermis Bawang Merah",
+            category: "Tumbuhan (Multiseluler)",
+            cellLengthUm: 150,
+            cellWidthUm: 52,
+            optimalFocusBase: 54,
+            stainNote: "Pewarnaan Iodin/Lugol",
+            visibleStructures: "Dinding sel tegas, nukleus keemasan, vakuola besar, membran sel."
+          },
+          {
+            id: "hydrilla",
+            name: "Sel Daun Hydrilla (Elodea)",
+            category: "Tumbuhan Air (Multiseluler)",
+            cellLengthUm: 82,
+            cellWidthUm: 36,
+            optimalFocusBase: 62,
+            stainNote: "Preparat basah segar",
+            visibleStructures: "Dinding sel, banyak kloroplas hijau bergerak (siklosis), vakuola tengah."
+          },
+          {
+            id: "pipi",
+            name: "Sel Epitel Pipi Manusia",
+            category: "Hewan/Manusia (Multiseluler)",
+            cellLengthUm: 60,
+            cellWidthUm: 54,
+            optimalFocusBase: 48,
+            stainNote: "Pewarnaan Metilen Biru",
+            visibleStructures: "Bentuk tidak tetap tanpa dinding sel, membran sel tipis, nukleus biru tua di tengah."
+          },
+          {
+            id: "eritrosit",
+            name: "Sel Darah Merah (Eritrosit)",
+            category: "Sel Hewan Terspesialisasi",
+            cellLengthUm: 7.5,
+            cellWidthUm: 7.5,
+            optimalFocusBase: 70,
+            stainNote: "Apusan darah tipis",
+            visibleStructures: "Cakram bikonkaf sangat kecil (7,5 mikrometer), tanpa nukleus saat matang."
+          },
+          {
+            id: "paramecium",
+            name: "Paramecium sp.",
+            category: "Organisme Uniseluler (Protista)",
+            cellLengthUm: 200,
+            cellWidthUm: 55,
+            optimalFocusBase: 44,
+            stainNote: "Air kolam segar",
+            visibleStructures: "Satu sel hidup bergerak aktif, silia halus, vakuola berdenyut, makronukleus."
+          }
+        ]
+      },
+      // Data Organel 3D untuk Misi 2
+      organelles: [
+        { id: "nukleus", name: "Nukleus (Inti Sel)", presence: "both", color: "#6366f1", desc: "Pusat pengendali seluruh aktivitas sel dan penyimpan informasi genetik (DNA)." },
+        { id: "membran", name: "Membran Sel", presence: "both", color: "#0ea5e9", desc: "Lapisan selektif permeabel yang mengatur keluar masuknya zat dari dan ke dalam sel." },
+        { id: "sitoplasma", name: "Sitoplasma", presence: "both", color: "#38bdf8", desc: "Cairan sel tempat organel berada dan berlangsungnya berbagai reaksi metabolisme." },
+        { id: "mitokondria", name: "Mitokondria", presence: "both", color: "#f97316", desc: "Tempat respirasi sel untuk menghasilkan energi (ATP) — dimiliki sel hewan DAN sel tumbuhan!" },
+        { id: "dinding", name: "Dinding Sel (Selulosa)", presence: "plant", color: "#10b981", desc: "Lapisan luar kaku pada sel tumbuhan yang memberi bentuk tetap dan perlindungan ekstra." },
+        { id: "kloroplas", name: "Kloroplas", presence: "plant", color: "#16a34a", desc: "Mengandung klorofil untuk menangkap energi cahaya saat fotosintesis pada tumbuhan." },
+        { id: "vakuola", name: "Vakuola Sentral Besar", presence: "plant", color: "#06b6d4", desc: "Kantung besar penyimpan air, cadangan makanan, dan menjaga tekanan turgor sel tumbuhan." },
+        { id: "sentriol", name: "Sentriol & Lisosom", presence: "animal", color: "#e11d48", desc: "Sentriol membantu pembelahan sel hewan; lisosom mencerna zat sisa atau benda asing." }
+      ],
+      specializedCells: [
+        { name: "Sel Darah Merah (Eritrosit)", type: "Hewan/Manusia", shape: "Cakram bikonkaf tanpa inti saat matang", job: "Memperluas bidang pengikatan oksigen dan lentur melewati kapiler sempit." },
+        { name: "Sel Saraf (Neuron)", type: "Hewan/Manusia", shape: "Memiliki cabang dendrit & akson panjang", job: "Menghantarkan sinyal listrik/impuls saraf dengan cepat ke seluruh tubuh." },
+        { name: "Sel Otot Lurik", type: "Hewan/Manusia", shape: "Serabut silindris memanjang kaya mitokondria", job: "Berkontraksi dan berelaksasi menghasilkan gerakan tubuh." },
+        { name: "Sel Rambut Akar", type: "Tumbuhan", shape: "Penjuluran tipis memanjang dari epidermis akar", job: "Memperluas permukaan penyerapan air dan mineral dari tanah." },
+        { name: "Sel Penjaga Stomata", type: "Tumbuhan", shape: "Sepasang sel berbentuk ginjal di daun", job: "Membuka dan menutup pori daun untuk pertukaran CO2, O2, dan uap air." },
+        { name: "Sel Palisade (Tiang)", type: "Tumbuhan", shape: "Tegak rapat penuh kloroplas di bawah epidermis atas", job: "Menangkap cahaya matahari secara maksimal untuk fotosintesis." }
+      ],
+      // Soal Evaluasi Misi 7 (5 Soal Kontekstual dengan Penjelasan Mendalam)
+      quizQuestions: [
+        {
+          id: "q1",
+          tp: "TP 1.1",
+          prompt: "Detektif Jennaira Rivani Habibah mengamati dua sampel: serpihan batu granit dan irisan daun bayam di bawah mikroskop. Pernyataan manakah yang paling tepat sesuai Teori Sel?",
+          hints: [
+            "Petunjuk 1: Ingat apa syarat utama penyusun makhluk hidup menurut Schleiden dan Schwann.",
+            "Petunjuk 2: Benda tak hidup tersusun atas mineral/partikel mati, sedangkan makhluk hidup tersusun atas sel."
+          ],
+          options: [
+            { text: "Keduanya tersusun atas sel hidup karena sama-sama padat.", ok: false, feedback: "Kurang tepat. Batu adalah benda tak hidup sehingga tersusun atas mineral, bukan sel." },
+            { text: "Hanya daun bayam yang tersusun atas sel sebagai unit struktural dan fungsional terkecil kehidupan.", ok: true, feedback: "Benar! Sel adalah unit terkecil penyusun semua makhluk hidup (termasuk tumbuhan bayam), sedangkan batu adalah benda tak hidup." },
+            { text: "Daun bayam hanya tersusun atas satu sel raksasa berbentuk daun.", ok: false, feedback: "Kurang tepat. Tumbuhan bayam adalah organisme multiseluler yang tersusun atas jutaan sel mikroskopis." },
+            { text: "Batu granit memiliki dinding sel, sedangkan daun bayam hanya memiliki membran sel.", ok: false, feedback: "Terbalik. Batu tidak memiliki sel, sedangkan sel daun bayam memiliki dinding sel dan membran sel." }
+          ]
+        },
+        {
+          id: "q2",
+          tp: "TP 1.2",
+          prompt: "Seorang siswa mengamati sel dengan okuler 10x dan objektif 40x. Jika ia mengganti objektif menjadi 100x namun gambar malah tampak buram karena batas daya pisah mikroskop cahaya terlewati tanpa fokus yang memadai, hal ini menunjukkan perbedaan antara...",
+          hints: [
+            "Petunjuk 1: Mengganti lensa membuat gambar lebih besar, tetapi kejelasan titik yang terpisah disebut apa?",
+            "Petunjuk 2: Bedakan antara magnification (perbesaran) dan resolution (daya pisah/resolusi)."
+          ],
+          options: [
+            { text: "Perbesaran (400x ke 1000x) meningkat, tetapi resolusi/daya pisah gambar tidak otomatis menjadi lebih tajam.", ok: true, feedback: "Tepat sekali! Perbesaran hanya memperbesar ukuran bayangan, sedangkan resolusi adalah kemampuan memisahkan dua titik berdekatan agar tetap tajam." },
+            { text: "Perbesaran selalu berbanding terbalik dengan panjang mikroskop.", ok: false, feedback: "Tidak tepat. Pertanyaannya membandingkan ukuran pembesaran bayangan dan ketajaman pemisahan detail." },
+            { text: "Semakin besar angka perbesaran, medan pandang makin luas sehingga gambar buram.", ok: false, feedback: "Kurang tepat. Saat perbesaran meningkat, diameter medan pandang justru semakin sempit." },
+            { text: "Lensa okuler 10x membuat sel kehilangan inti selnya.", ok: false, feedback: "Salah. Lensa hanya membiaskan cahaya; ia tidak mengubah struktur fisik sel." }
+          ]
+        },
+        {
+          id: "q3",
+          tp: "TP 1.3",
+          prompt: "Manakah pernyataan yang BENAR mengenai persamaan dan perbedaan sel tumbuhan dengan sel hewan?",
+          hints: [
+            "Petunjuk 1: Hati-hati dengan miskonsepsi bahwa tumbuhan tidak punya mitokondria!",
+            "Petunjuk 2: Tumbuhan memiliki dinding sel, kloroplas, dan vakuola besar, namun tetap memiliki organel penghasil energi."
+          ],
+          options: [
+            { text: "Sel tumbuhan hanya punya kloroplas dan tidak punya mitokondria.", ok: false, feedback: "Waspada miskonsepsi! Tumbuhan tetap memiliki mitokondria untuk melakukan respirasi sel menghasilkan energi." },
+            { text: "Sel tumbuhan punya dinding sel sebagai pengganti membran sel.", ok: false, feedback: "Kurang tepat. Sel tumbuhan memiliki keduanya: dinding sel di bagian luar DAN membran sel di sebelah dalamnya." },
+            { text: "Keduanya memiliki nukleus, sitoplasma, membran sel, dan mitokondria; sel tumbuhan memiliki tambahan dinding sel, kloroplas, dan vakuola besar.", ok: true, feedback: "Benar! Itu rangkuman paling akurat tentang persamaan organel inti serta ciri khas pembeda sel tumbuhan." },
+            { text: "Sel hewan memiliki dinding sel kaku agar tubuh hewan kuat berdiri.", ok: false, feedback: "Kurang tepat. Sel hewan tidak memiliki dinding sel sehingga bentuk selnya lebih fleksibel." }
+          ]
+        },
+        {
+          id: "q4",
+          tp: "TP 1.4",
+          prompt: "Mengapa sel rambut akar berbentuk memanjang dan tipis, sedangkan sel darah merah berbentuk cakram bikonkaf?",
+          hints: [
+            "Petunjuk 1: Hubungkan bentuk khusus tiap sel dengan tugas yang dijalankannya.",
+            "Petunjuk 2: Konsep ketika sel berubah bentuk dan struktur agar efisien menjalankan fungsi tertentu disebut spesialisasi."
+          ],
+          options: [
+            { text: "Karena sel mengalami spesialisasi agar bentuknya mendukung fungsi spesifik (penyerapan air vs pengikatan oksigen).", ok: true, feedback: "Hebat! Spesialisasi sel membuat struktur sel sesuai dengan fungsinya pada organisme multiseluler." },
+            { text: "Karena sel akar tertekan batu tanah dan sel darah merah rusak terkena oksigen.", ok: false, feedback: "Tidak tepat. Bentuk khas tersebut adalah hasil diferensiasi/spesialisasi genetis, bukan kerusakan fisik." },
+            { text: "Karena semua sel pada makhluk hidup sebenarnya berbentuk bulat, hanya tampak berbeda di cermin.", ok: false, feedback: "Salah. Bentuk sel memang beraneka ragam secara nyata sesuai spesialisasinya." },
+            { text: "Karena sel rambut akar adalah organisme uniseluler yang menumpang di tanaman.", ok: false, feedback: "Salah. Sel rambut akar adalah bagian dari jaringan epidermis tumbuhan multiseluler." }
+          ]
+        },
+        {
+          id: "q5",
+          tp: "TP 1.2 & 1.1",
+          prompt: "Pada perbesaran total 100x, diameter medan pandang mikroskop adalah 180 mikrometer dan tampak 3 sel berjajar memenuhi diameter tersebut. Berapakah perkiraan panjang rata-rata 1 sel?",
+          hints: [
+            "Petunjuk 1: Jika panjang 3 sel berjajar sama dengan 180 mikrometer, bagaimana mencari panjang 1 sel?",
+            "Petunjuk 2: Bagi diameter medan pandang (180 mikrometer) dengan jumlah sel (3)."
+          ],
+          options: [
+            { text: "540 mikrometer", ok: false, feedback: "Kamu mengalikan 180 x 3. Seharusnya diameter medan pandang dibagi jumlah sel yang muat berjajar." },
+            { text: "60 mikrometer", ok: true, feedback: "Tepat! 180 mikrometer / 3 sel = 60 mikrometer per sel." },
+            { text: "18 mikrometer", ok: false, feedback: "Kurang tepat. Periksa kembali pembagian 180 dibagi 3." },
+            { text: "1,8 mikrometer", ok: false, feedback: "Kurang tepat. Jangan dibagi 100 lagi karena 180 mikrometer sudah merupakan diameter medan pandang nyata pada perbesaran 100x." }
+          ]
+        }
+      ],
+      badges: [
+        { id: "b0", icon: "🪪", name: "Detektif Muda", req: "Lengkapi identitas" },
+        { id: "b1", icon: "🔍", name: "Pemburu Misteri", req: "Selesaikan Misi 1" },
+        { id: "b2", icon: "🧬", name: "Ahli Anatomi Sel", req: "Selesaikan Misi 2" },
+        { id: "b3", icon: "🔬", name: "Operator Mikroskop", req: "Rekam >= 3 data lab" },
+        { id: "b4", icon: "📊", name: "Analis Data Andal", req: "Selesaikan Misi 4" },
+        { id: "b5", icon: "🛠️", name: "Arsitek Bio-Inovasi", req: "Selesaikan Misi 5" },
+        { id: "b6", icon: "💡", name: "Pemikir Reflektif", req: "Selesaikan Misi 6" },
+        { id: "b7", icon: "🏆", name: "Inspektur Sel Utama", req: "Tuntaskan Evaluasi Misi 7" }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * STATE APLIKASI & PENYIMPANAN OTOMATIS (localStorage)
+     * =========================================================================
+     */
+    function getTodayId() {
+      const now = new Date();
+      return now.toLocaleDateString("id-ID", { day: "2-digit", month: "long", year: "numeric" });
+    }
+
+    function createDefaultState() {
+      return {
+        currentStage: 0,
+        maxUnlockedStage: 0,
+        soundEnabled: true,
+        fontScale: "md",
+        points: 0,
+        awardedFlags: {},
+        student: {
+          name: "",
+          className: "",
+          absentNo: "",
+          dateStr: getTodayId()
+        },
+        m1: {
+          focusQuestion: "",
+          hypothesisChoice: "",
+          hypothesisNote: ""
+        },
+        m2: {
+          activeTab: "teori", // teori | sel3d | spesialisasi
+          scaleIndex: 2,
+          cellView: "plant", // plant | animal
+          selectedOrganelle: "nukleus",
+          inspectedOrganelles: ["nukleus"],
+          sortAnswers: {
+            dinding: "",
+            kloroplas: "",
+            sentriol: "",
+            mitokondria: ""
+          },
+          orgOrder: ["Jaringan", "Organisme", "Sel", "Sistem Organ", "Organ"],
+          m2Checked: false,
+          m2Score: 0
+        },
+        m3: {
+          specimenId: "hydrilla",
+          eyepiece: 10,
+          objective: 10,
+          focus: 55,
+          light: 70,
+          electronMode: false,
+          varBebas: "",
+          varTerikat: "",
+          varKontrol: "",
+          labNote: "",
+          records: [] // Array percobaan terekam
+        },
+        m4: {
+          calcAnswer: "",
+          calcChecked: false,
+          patternInterpretation: ""
+        },
+        m5: {
+          caseA_target: "",
+          caseB_target: "",
+          simLightPct: 75,
+          simWaterPct: 70,
+          simOxygenPct: 80,
+          designPlan: "",
+          designReason: "",
+          designPrediction: ""
+        },
+        m6: {
+          hypothesisVerdict: "",
+          conclusionText: "",
+          dailyLifeLink: "",
+          selfRating: "",
+          reflectionStrength: "",
+          reflectionNext: ""
+        },
+        m7: {
+          answers: {}, // { q1: 1, ... }
+          hintsUsed: {}, // { q1: 1 }
+          submitted: false,
+          quizScore: 0
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(APP_CONFIG.storageKey);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          student: { ...def.student, ...(parsed.student || {}), dateStr: (parsed.student && parsed.student.dateStr) || def.student.dateStr },
+          m1: { ...def.m1, ...(parsed.m1 || {}) },
+          m2: { ...def.m2, ...(parsed.m2 || {}), sortAnswers: { ...def.m2.sortAnswers, ...((parsed.m2 && parsed.m2.sortAnswers) || {}) } },
+          m3: { ...def.m3, ...(parsed.m3 || {}), records: Array.isArray(parsed.m3 && parsed.m3.records) ? parsed.m3.records : [] },
+          m4: { ...def.m4, ...(parsed.m4 || {}) },
+          m5: { ...def.m5, ...(parsed.m5 || {}) },
+          m6: { ...def.m6, ...(parsed.m6 || {}) },
+          m7: { ...def.m7, ...(parsed.m7 || {}), answers: (parsed.m7 && parsed.m7.answers) || {}, hintsUsed: (parsed.m7 && parsed.m7.hintsUsed) || {} },
+          awardedFlags: parsed.awardedFlags || {}
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(APP_CONFIG.storageKey, JSON.stringify(state));
+      } catch (e) {
+        // Abaikan jika storage diblokir/penuh
+      }
+      updateHeaderUI();
+    }
+
+    function awardOnce(flagKey, pts) {
+      if (!state.awardedFlags[flagKey]) {
+        state.awardedFlags[flagKey] = true;
+        state.points += pts;
+        saveState();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * AUDIO EFEK WEBAUDIO SEDERHANA & KONFETI MIKRO
+     * =========================================================================
+     */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.06);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "record") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          osc.frequency.setValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "win") {
+          osc.type = "triangle";
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+          });
+          gain.gain.setValueAtTime(0.1, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === "warn") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(280, now);
+          osc.frequency.setValueAtTime(220, now + 0.09);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        }
+      } catch (e) {}
+    }
+
+    function launchConfetti() {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const c = document.getElementById("confettiCanvas");
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ["#2563eb", "#059669", "#f59e0b", "#e11d48", "#06b6d4"];
+      const parts = Array.from({ length: 48 }, () => ({
+        x: Math.random() * c.width,
+        y: -15 - Math.random() * 80,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4.5,
+        size: 6 + Math.random() * 6,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frames = 0;
+      function tick() {
+        frames++;
+        ctx.clearRect(0, 0, c.width, c.height);
+        parts.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        if (frames < 95) {
+          requestAnimationFrame(tick);
+        } else {
+          ctx.clearRect(0, 0, c.width, c.height);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /**
+     * =========================================================================
+     * KOMPONEN VISUAL MASKOT DETEKTIF JENNAIRA RIVANI HABIBAH
+     * =========================================================================
+     */
+    function renderMascotBox(messageHtml) {
+      return `
+        <div class="mascot-box">
+          <img
+            class="mascot-avatar"
+            src="/assets/aistudio/WhatsApp_Image_2026-12-09_at_17.09.25_aba9e71b.jpeg"
+            alt="Foto Detektif Jennaira Rivani Habibah"
+          />
+          <div>
+            <div class="mascot-name">Detektif Jennaira Rivani Habibah · Pembimbing Lab Sains</div>
+            <p class="mascot-text">${messageHtml}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * MODEL ILMIAH MIKROSKOP MAYA & RENDERER CANVAS (MISI 3)
+     * =========================================================================
+     */
+    let microscopeAnimFrame = null;
+    let animTime = 0;
+
+    function computeMicroscopeMetrics() {
+      const spec = APP_CONFIG.microscopeModel.specimens.find(s => s.id === state.m3.specimenId) || APP_CONFIG.microscopeModel.specimens[0];
+      const mTotal = state.m3.eyepiece * state.m3.objective;
+      const fovUm = Math.round(APP_CONFIG.microscopeModel.fieldNumberUm / mTotal);
+
+      // Titik fokus optimal bergeser sedikit sesuai objektif
+      const objShift = state.m3.objective === 4 ? -6 : state.m3.objective === 10 ? 0 : state.m3.objective === 40 ? 8 : 14;
+      const optFocus = spec.optimalFocusBase + objShift;
+      const focusDelta = Math.abs(state.m3.focus - optFocus);
+
+      // Depth of field makin sempit di perbesaran tinggi
+      const tolerance = Math.max(4, 24 - Math.sqrt(mTotal) * 0.48);
+      const focusClarity = Math.max(0, Math.min(1, 1 - Math.pow(focusDelta / (tolerance * 2.1), 1.6)));
+
+      // Kebutuhan cahaya meningkat pada perbesaran tinggi
+      const idealLight = Math.min(92, 42 + Math.log10(mTotal) * 18);
+      const lightDelta = Math.abs(state.m3.light - idealLight);
+      const lightClarity = Math.max(0.25, 1 - lightDelta / 85);
+
+      // Penurunan resolusi efektif jika melewati batas mikroskop cahaya (>1000x tanpa elektron)
+      let resolutionPenalty = 1.0;
+      let resolutionStatus = "Tajam (dalam batas resolusi cahaya 0,25 µm)";
+      if (state.m3.electronMode) {
+        resolutionStatus = "Ultra-Tajam (Mode Pembanding Elektron ~0,002 µm)";
+      } else if (mTotal > 1000) {
+        resolutionPenalty = 0.62;
+        resolutionStatus = "Perbesaran Kosong! Batas resolusi cahaya terlewati";
+      } else if (focusClarity < 0.6) {
+        resolutionStatus = "Kurang Fokus · Putar slider Fokus Halus";
+      } else if (lightClarity < 0.65) {
+        resolutionStatus = state.m3.light < idealLight ? "Terlalu Gelap · Buka Diafragma" : "Terlalu Silau · Kurangi Cahaya";
+      }
+
+      const overallQuality = Math.round(focusClarity * lightClarity * resolutionPenalty * 100);
+
+      // Jumlah sel tampak pada diameter medan pandang (min 1 jika sel > FOV)
+      const approxCellsAcross = Math.max(0.4, fovUm / spec.cellLengthUm);
+      const visibleCellCount = Math.max(1, Math.round(approxCellsAcross * approxCellsAcross * 0.85));
+
+      return {
+        spec,
+        mTotal,
+        fovUm,
+        optFocus,
+        focusDelta,
+        focusClarity,
+        idealLight,
+        lightClarity,
+        overallQuality,
+        visibleCellCount,
+        resolutionStatus
+      };
+    }
+
+    function drawMicroscopeLoop() {
+      if (state.currentStage !== 3) {
+        microscopeAnimFrame = null;
+        return;
+      }
+      const canvas = document.getElementById("microscopeCanvas");
+      if (!canvas) {
+        microscopeAnimFrame = null;
+        return;
+      }
+      const ctx = canvas.getContext("2d");
+      const m = computeMicroscopeMetrics();
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W / 2;
+      const cy = H / 2;
+      const R = W * 0.48;
+
+      animTime += 0.03;
+
+      ctx.save();
+      ctx.clearRect(0, 0, W, H);
+
+      // Clip ke lingkaran lensa okuler
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      // Latar pencahayaan
+      const brightness = m.spec.id === "eritrosit" && state.m3.electronMode ? 22 : Math.round(135 + (state.m3.light / 100) * 115 - (Math.log10(m.mTotal) - 1.3) * 18);
+      const bgLum = Math.max(40, Math.min(252, brightness));
+      if (state.m3.electronMode) {
+        ctx.fillStyle = "#0f172a";
+      } else {
+        ctx.fillStyle = `rgb(${bgLum}, ${Math.min(255, bgLum + 4)}, ${Math.min(255, bgLum + 8)})`;
+      }
+      ctx.fillRect(0, 0, W, H);
+
+      // Efek blur fokus & batas resolusi cahaya
+      const blurPx = (1 - m.focusClarity) * 9 + (!state.m3.electronMode && m.mTotal > 1000 ? 2.8 : 0);
+      if ("filter" in ctx) {
+        ctx.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : "none";
+      }
+
+      // Skala pixel per mikrometer pada kanvas
+      const pxPerUm = (R * 2) / m.fovUm;
+
+      // Gambar spesimen sesuai jenisnya
+      if (m.spec.id === "bawang") {
+        drawOnionCells(ctx, cx, cy, R, pxPerUm, state.m3.electronMode);
+      } else if (m.spec.id === "hydrilla") {
+        drawHydrillaCells(ctx, cx, cy, R, pxPerUm, animTime, state.m3.electronMode);
+      } else if (m.spec.id === "pipi") {
+        drawCheekCells(ctx, cx, cy, R, pxPerUm, state.m3.electronMode);
+      } else if (m.spec.id === "eritrosit") {
+        drawRedBloodCells(ctx, cx, cy, R, pxPerUm, animTime, state.m3.electronMode);
+      } else if (m.spec.id === "paramecium") {
+        drawParamecium(ctx, cx, cy, R, pxPerUm, animTime, state.m3.electronMode);
+      }
+
+      if ("filter" in ctx) ctx.filter = "none";
+
+      // Vignette tepi lensa
+      const vig = ctx.createRadialGradient(cx, cy, R * 0.72, cx, cy, R);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(15,23,42,0.42)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      // Penggaris Skala Mikrometer di bawah lensa
+      const scaleUm = m.fovUm >= 400 ? 100 : m.fovUm >= 120 ? 50 : m.fovUm >= 40 ? 10 : 5;
+      const scalePx = Math.max(24, Math.min(R * 0.9, scaleUm * pxPerUm));
+      ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+      ctx.fillRect(cx - scalePx / 2 - 12, H - 54, scalePx + 24, 30);
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - scalePx / 2, H - 38);
+      ctx.lineTo(cx + scalePx / 2, H - 38);
+      ctx.moveTo(cx - scalePx / 2, H - 43);
+      ctx.lineTo(cx - scalePx / 2, H - 33);
+      ctx.moveTo(cx + scalePx / 2, H - 43);
+      ctx.lineTo(cx + scalePx / 2, H - 33);
+      ctx.stroke();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 12px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${scaleUm} µm`, cx, H - 44);
+
+      ctx.restore();
+
+      // Update live metric DOM tanpa merender ulang seluruh halaman
+      updateMicroscopeReadouts(m);
+
+      const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduced && (m.spec.id === "hydrilla" || m.spec.id === "paramecium" || m.spec.id === "eritrosit")) {
+        microscopeAnimFrame = requestAnimationFrame(drawMicroscopeLoop);
+      } else {
+        microscopeAnimFrame = null;
+      }
+    }
+
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    function drawOnionCells(ctx, cx, cy, R, pxPerUm, electronMode) {
+      const cw = 150 * pxPerUm;
+      const ch = 52 * pxPerUm;
+      const cols = Math.ceil((R * 2.4) / cw) + 2;
+      const rows = Math.ceil((R * 2.4) / ch) + 2;
+      const startX = cx - (cols * cw) / 2;
+      const startY = cy - (rows * ch) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        const offsetX = (r % 2) * (cw * 0.5);
+        for (let c = 0; c < cols; c++) {
+          const x = startX + c * cw + offsetX;
+          const y = startY + r * ch;
+          if (x + cw < cx - R - 20 || x > cx + R + 20 || y + ch < cy - R - 20 || y > cy + R + 20) continue;
+
+          // Dinding sel 3D-shaded
+          ctx.fillStyle = electronMode ? "#1e293b" : "rgba(254, 240, 138, 0.42)";
+          ctx.strokeStyle = electronMode ? "#38bdf8" : "#92400e";
+          ctx.lineWidth = Math.max(1.5, Math.min(5, pxPerUm * 1.4));
+          drawRoundedRect(ctx, x + 2, y + 2, cw - 4, ch - 4, Math.min(10, ch * 0.16));
+          ctx.fill();
+          ctx.stroke();
+
+          // Vakuola besar tengah
+          ctx.fillStyle = electronMode ? "rgba(56, 189, 248, 0.12)" : "rgba(255, 255, 255, 0.45)";
+          drawRoundedRect(ctx, x + cw * 0.14, y + ch * 0.18, cw * 0.72, ch * 0.64, Math.min(8, ch * 0.15));
+          ctx.fill();
+
+          // Nukleus tertekan ke tepi karena vakuola besar
+          const nucX = x + cw * (0.26 + ((r + c) % 2) * 0.48);
+          const nucY = y + ch * 0.36;
+          const nucR = Math.max(2.5, 6 * pxPerUm);
+          const g = ctx.createRadialGradient(nucX - nucR * 0.3, nucY - nucR * 0.3, nucR * 0.1, nucX, nucY, nucR);
+          g.addColorStop(0, electronMode ? "#a5f3fc" : "#fbbf24");
+          g.addColorStop(1, electronMode ? "#0284c7" : "#b45309");
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(nucX, nucY, nucR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Detail ekstra hanya terlihat di Mode Elektron
+          if (electronMode && cw > 45) {
+            ctx.fillStyle = "#f97316";
+            ctx.beginPath();
+            ctx.ellipse(x + cw * 0.72, y + ch * 0.68, Math.max(2, 2.5 * pxPerUm), Math.max(1.2, 1.4 * pxPerUm), 0.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    }
+
+    function drawHydrillaCells(ctx, cx, cy, R, pxPerUm, t, electronMode) {
+      const cw = 82 * pxPerUm;
+      const ch = 36 * pxPerUm;
+      const cols = Math.ceil((R * 2.4) / cw) + 2;
+      const rows = Math.ceil((R * 2.4) / ch) + 2;
+      const startX = cx - (cols * cw) / 2;
+      const startY = cy - (rows * ch) / 2;
+
+      for (let r = 0; r < rows; r++) {
+        const offsetX = (r % 2) * (cw * 0.45);
+        for (let c = 0; c < cols; c++) {
+          const x = startX + c * cw + offsetX;
+          const y = startY + r * ch;
+          if (x + cw < cx - R - 20 || x > cx + R + 20 || y + ch < cy - R - 20 || y > cy + R + 20) continue;
+
+          ctx.fillStyle = electronMode ? "#0f291e" : "rgba(187, 247, 208, 0.48)";
+          ctx.strokeStyle = electronMode ? "#34d399" : "#15803d";
+          ctx.lineWidth = Math.max(1.5, Math.min(4.5, pxPerUm * 1.1));
+          drawRoundedRect(ctx, x + 1.5, y + 1.5, cw - 3, ch - 3, Math.min(8, ch * 0.14));
+          ctx.fill();
+          ctx.stroke();
+
+          // Kloroplas bergerak siklosis mengelilingi vakuola
+          const chloroCount = 6;
+          const chlR = Math.max(1.8, 2.8 * pxPerUm);
+          for (let k = 0; k < chloroCount; k++) {
+            const angle = t * 0.6 + (k / chloroCount) * Math.PI * 2 + (r + c) * 0.7;
+            const px = x + cw * 0.5 + Math.cos(angle) * (cw * 0.32);
+            const py = y + ch * 0.5 + Math.sin(angle) * (ch * 0.28);
+            const cg = ctx.createRadialGradient(px - chlR * 0.3, py - chlR * 0.3, 0.5, px, py, chlR);
+            cg.addColorStop(0, "#86efac");
+            cg.addColorStop(1, "#166534");
+            ctx.fillStyle = cg;
+            ctx.beginPath();
+            ctx.arc(px, py, chlR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Garis tilakoid bila mode elektron
+          if (electronMode && cw > 50) {
+            ctx.strokeStyle = "rgba(167, 243, 208, 0.65)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + cw * 0.24, y + ch * 0.26, cw * 0.52, ch * 0.48);
+          }
+        }
+      }
+    }
+
+    function drawCheekCells(ctx, cx, cy, R, pxPerUm, electronMode) {
+      const cells = [
+        { dx: -45, dy: -32, s: 1.0 },
+        { dx: 38, dy: -20, s: 0.92 },
+        { dx: -12, dy: 28, s: 1.08 },
+        { dx: 65, dy: 45, s: 0.88 },
+        { dx: -78, dy: 48, s: 0.95 },
+        { dx: 0, dy: -82, s: 0.9 }
+      ];
+      cells.forEach((cell, idx) => {
+        const x = cx + cell.dx * pxPerUm;
+        const y = cy + cell.dy * pxPerUm;
+        const rad = 29 * cell.s * pxPerUm;
+        if (rad < 3) return;
+
+        // Bentuk tak beraturan (tanpa dinding sel)
+        const g = ctx.createRadialGradient(x - rad * 0.25, y - rad * 0.25, rad * 0.1, x, y, rad);
+        g.addColorStop(0, electronMode ? "rgba(56,189,248,0.28)" : "rgba(147, 197, 253, 0.55)");
+        g.addColorStop(1, electronMode ? "rgba(14,116,144,0.45)" : "rgba(59, 130, 246, 0.35)");
+        ctx.fillStyle = g;
+        ctx.strokeStyle = electronMode ? "#38bdf8" : "#1d4ed8";
+        ctx.lineWidth = Math.max(1.2, Math.min(3, pxPerUm * 0.6));
+
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 2; a += 0.35) {
+          const wobble = 1 + 0.12 * Math.sin(a * 3 + idx * 1.4) + 0.08 * Math.cos(a * 5 + idx);
+          const px = x + Math.cos(a) * rad * wobble;
+          const py = y + Math.sin(a) * rad * 0.86 * wobble;
+          if (a === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Nukleus biru pekat di tengah
+        const nucR = Math.max(2, 6.2 * pxPerUm);
+        const ng = ctx.createRadialGradient(x - nucR * 0.3, y - nucR * 0.3, 0.5, x, y, nucR);
+        ng.addColorStop(0, "#60a5fa");
+        ng.addColorStop(1, "#1e3a8a");
+        ctx.fillStyle = ng;
+        ctx.beginPath();
+        ctx.arc(x, y, nucR, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (electronMode && rad > 25) {
+          // Ribosom & mitokondria mini
+          ctx.fillStyle = "#fb923c";
+          ctx.beginPath();
+          ctx.arc(x + rad * 0.38, y + rad * 0.2, Math.max(1.5, 2 * pxPerUm), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+    }
+
+    function drawRedBloodCells(ctx, cx, cy, R, pxPerUm, t, electronMode) {
+      const rUm = 3.75; // diameter 7.5 um
+      const rad = Math.max(2, rUm * pxPerUm);
+      for (let i = 0; i < 26; i++) {
+        const angle = i * 2.39996;
+        const distUm = Math.sqrt(i + 0.5) * 14;
+        const x = cx + Math.cos(angle + t * 0.04) * distUm * pxPerUm;
+        const y = cy + Math.sin(angle + t * 0.04) * distUm * pxPerUm;
+        if (Math.hypot(x - cx, y - cy) > R + rad) continue;
+
+        // Efek bikonkaf 3D (terang di tepi, lebih gelap di cekungan tengah)
+        const g = ctx.createRadialGradient(x, y, rad * 0.1, x, y, rad);
+        g.addColorStop(0, electronMode ? "#9f1239" : "#fca5a5");
+        g.addColorStop(0.45, electronMode ? "#f43f5e" : "#ef4444");
+        g.addColorStop(0.82, "#dc2626");
+        g.addColorStop(1, "#991b1b");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rad, rad * (0.82 + 0.14 * Math.sin(i)), i * 0.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    function drawParamecium(ctx, cx, cy, R, pxPerUm, t, electronMode) {
+      const px = cx + Math.sin(t * 0.45) * (R * 0.24);
+      const py = cy + Math.cos(t * 0.32) * (R * 0.2);
+      const angle = Math.atan2(Math.cos(t * 0.32) * -0.32, Math.cos(t * 0.45) * 0.45);
+      const len = 100 * pxPerUm;
+      const wid = 27 * pxPerUm;
+
+      ctx.save();
+      ctx.translate(px, py);
+      ctx.rotate(angle);
+
+      // Silia bergetar di keliling sel
+      ctx.strokeStyle = electronMode ? "#67e8f9" : "#475569";
+      ctx.lineWidth = Math.max(1, pxPerUm * 0.45);
+      const ciliaN = 28;
+      for (let i = 0; i < ciliaN; i++) {
+        const a = (i / ciliaN) * Math.PI * 2;
+        const bx = Math.cos(a) * len;
+        const by = Math.sin(a) * wid;
+        const wave = Math.sin(t * 4 + i) * 3;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(a) * Math.max(3, 5 * pxPerUm) + wave, by + Math.sin(a) * Math.max(3, 5 * pxPerUm));
+        ctx.stroke();
+      }
+
+      // Tubuh sel tunggal 3D
+      const g = ctx.createRadialGradient(-len * 0.2, -wid * 0.2, wid * 0.1, 0, 0, len);
+      g.addColorStop(0, electronMode ? "#164e63" : "#cffafe");
+      g.addColorStop(1, electronMode ? "#083344" : "#67e8f9");
+      ctx.fillStyle = g;
+      ctx.strokeStyle = "#0e7490";
+      ctx.lineWidth = Math.max(1.5, pxPerUm * 0.8);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, len, wid, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Makronukleus
+      ctx.fillStyle = "#6366f1";
+      ctx.beginPath();
+      ctx.ellipse(-len * 0.1, 0, Math.max(3, 14 * pxPerUm), Math.max(2, 7 * pxPerUm), 0.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Vakuola berdenyut (berkontraksi berkala)
+      const pulse = 0.65 + 0.35 * Math.sin(t * 2.5);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.beginPath();
+      ctx.arc(len * 0.45, 0, Math.max(2, 7 * pxPerUm * pulse), 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function updateMicroscopeReadouts(m) {
+      const elMag = document.getElementById("readoutMag");
+      const elFov = document.getElementById("readoutFov");
+      const elCells = document.getElementById("readoutCells");
+      const elQual = document.getElementById("readoutQuality");
+      const elStatus = document.getElementById("readoutResStatus");
+      if (elMag) elMag.textContent = `${m.mTotal}x`;
+      if (elFov) elFov.textContent = `${m.fovUm} µm`;
+      if (elCells) elCells.textContent = `~${m.visibleCellCount} sel`;
+      if (elQual) elQual.textContent = `${m.overallQuality}%`;
+      if (elStatus) {
+        elStatus.textContent = m.resolutionStatus;
+        elStatus.style.color = m.overallQuality >= 75 && m.mTotal <= 1000 ? "#34d399" : m.mTotal > 1000 && !state.m3.electronMode ? "#fb7185" : "#fbbf24";
+      }
+    }
+
+    /**
+     * =========================================================================
+     * GRAFIK OTOMATIS DATA SIMULASI (MISI 4)
+     * =========================================================================
+     */
+    function renderDataChart() {
+      const canvas = document.getElementById("dataChartCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+
+      const records = [...state.m3.records].sort((a, b) => a.mTotal - b.mTotal);
+      if (records.length === 0) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "600 15px Plus Jakarta Sans, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Belum ada data terekam dari Lab Maya (Misi 3).", W / 2, H / 2);
+        return;
+      }
+
+      const pad = { top: 44, right: 66, bottom: 56, left: 72 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const maxFov = Math.max(...records.map(r => r.fovUm), 100);
+      const maxCells = Math.max(...records.map(r => r.visibleCellCount), 5);
+
+      // Judul Grafik
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 14px Plus Jakarta Sans, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Hubungan Perbesaran Total terhadap Medan Pandang (Data Simulasi)", pad.left, 24);
+
+      // Grid Horizontal
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.top + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        const fovLabel = Math.round(maxFov * (1 - i / 4));
+        ctx.fillStyle = "#2563eb";
+        ctx.font = "600 11px JetBrains Mono, monospace";
+        ctx.textAlign = "right";
+        ctx.fillText(`${fovLabel} µm`, pad.left - 8, y + 4);
+      }
+
+      // Sumbu
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top);
+      ctx.lineTo(pad.left, pad.top + plotH);
+      ctx.lineTo(W - pad.right, pad.top + plotH);
+      ctx.stroke();
+
+      // Label Sumbu
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 12px Plus Jakarta Sans, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Percobaan (Perbesaran Total)", pad.left + plotW / 2, H - 14);
+
+      // Gambar Batang Jumlah Sel Tampak (hijau transparan) + Garis Medan Pandang (biru)
+      const stepX = records.length === 1 ? plotW / 2 : plotW / (records.length - 1);
+      const pts = [];
+
+      records.forEach((rec, i) => {
+        const x = records.length === 1 ? pad.left + plotW / 2 : pad.left + i * stepX;
+        const barH = (rec.visibleCellCount / maxCells) * (plotH * 0.85);
+        const barW = Math.min(34, plotW / Math.max(records.length * 2.2, 4));
+        ctx.fillStyle = "rgba(16, 185, 129, 0.25)";
+        ctx.strokeStyle = "#059669";
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(x - barW / 2, pad.top + plotH - barH, barW, barH);
+        ctx.strokeRect(x - barW / 2, pad.top + plotH - barH, barW, barH);
+
+        const yFov = pad.top + plotH - (rec.fovUm / maxFov) * plotH;
+        pts.push({ x, y: yFov, rec });
+
+        // Label Sumbu X
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "bold 11px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${rec.mTotal}x`, x, pad.top + plotH + 18);
+      });
+
+      // Garis kurva FOV
+      ctx.strokeStyle = "#2563eb";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      pts.forEach((p, idx) => {
+        if (idx === 0) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      });
+      ctx.stroke();
+
+      // Titik & Label Angka
+      pts.forEach(p => {
+        ctx.fillStyle = "#ffffff";
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e3a8a";
+        ctx.font = "bold 11px JetBrains Mono, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${p.rec.fovUm} µm`, p.x, Math.max(pad.top + 12, p.y - 11));
+      });
+
+      // Legenda kanan atas
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(W - pad.right - 150, 8, 12, 12);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "600 11px Plus Jakarta Sans, sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText("Medan Pandang (µm)", W - pad.right - 132, 18);
+
+      ctx.fillStyle = "rgba(16, 185, 129, 0.55)";
+      ctx.fillRect(W - pad.right - 150, 24, 12, 12);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText("Jml Sel Tampak", W - pad.right - 132, 34);
+    }
+
+    /**
+     * =========================================================================
+     * RENDER STEPPER & HEADER
+     * =========================================================================
+     */
+    function updateHeaderUI() {
+      const unlockedCount = state.maxUnlockedStage;
+      const pct = Math.min(100, Math.round((unlockedCount / (APP_CONFIG.stages.length - 1)) * 100));
+      const fill = document.getElementById("headerProgressFill");
+      const bar = document.getElementById("headerProgressBar");
+      const lbl = document.getElementById("headerProgressLabel");
+      const scoreEl = document.getElementById("headerScoreText");
+      if (fill) fill.style.width = `${pct}%`;
+      if (bar) bar.setAttribute("aria-valuenow", String(pct));
+      if (lbl) lbl.textContent = `${pct}%`;
+      if (scoreEl) scoreEl.innerHTML = `<strong>${state.points}</strong> Poin`;
+
+      const sndBtn = document.getElementById("btnSoundToggle");
+      if (sndBtn) {
+        sndBtn.textContent = state.soundEnabled ? "🔊 Suara" : "🔇 Bisu";
+        sndBtn.setAttribute("aria-label", state.soundEnabled ? "Suara aktif, klik untuk bisukan" : "Suara dibisukan, klik untuk aktifkan");
+      }
+    }
+
+    function renderStepper() {
+      const list = document.getElementById("stepperList");
+      if (!list) return;
+      list.innerHTML = APP_CONFIG.stages.map(st => {
+        const isActive = st.id === state.currentStage;
+        const isDone = st.id < state.maxUnlockedStage || (st.id === 8 && state.m7.submitted);
+        const disabled = st.id > state.maxUnlockedStage;
+        return `
+          <li>
+            <button
+              type="button"
+              class="step-btn ${isActive ? "is-active" : ""} ${isDone ? "is-done" : ""}"
+              data-goto-stage="${st.id}"
+              ${disabled ? "disabled" : ""}
+              aria-current="${isActive ? "step" : "false"}"
+            >
+              <span class="step-num">${isDone && !isActive ? "✓" : st.id}</span>
+              <span>${st.short}</span>
+            </button>
+          </li>
+        `;
+      }).join("");
+
+      list.querySelectorAll("[data-goto-stage]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.getAttribute("data-goto-stage"));
+          if (target <= state.maxUnlockedStage) {
+            playTone("click");
+            state.currentStage = target;
+            saveState();
+            renderApp();
+          }
+        });
+      });
+    }
+
+    /**
+     * =========================================================================
+     * RENDER MASING-MASING TAHAP MISI (0 - 8)
+     * =========================================================================
+     */
+    function renderApp() {
+      updateHeaderUI();
+      renderStepper();
+      syncBgMusic();
+      const container = document.getElementById("stageContainer");
+      if (!container) return;
+
+      const s = state.currentStage;
+      if (s === 0) container.innerHTML = viewStage0();
+      else if (s === 1) container.innerHTML = viewStage1();
+      else if (s === 2) container.innerHTML = viewStage2();
+      else if (s === 3) container.innerHTML = viewStage3();
+      else if (s === 4) container.innerHTML = viewStage4();
+      else if (s === 5) container.innerHTML = viewStage5();
+      else if (s === 6) container.innerHTML = viewStage6();
+      else if (s === 7) container.innerHTML = viewStage7();
+      else container.innerHTML = viewStage8();
+
+      bindStageEvents(s);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    /* ---------- TAHAP 0: IDENTITAS & BRIEFING ---------- */
+    function viewStage0() {
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Tahap 0</span>
+            <span aria-hidden="true">·</span>
+            <span>${APP_CONFIG.subject}</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.appTitle}</h1>
+
+          ${renderMascotBox("Halo, Calon Detektif Sains! Aku <strong>Detektif Jennaira Rivani Habibah</strong>. Hari ini kita mendapat berkas misteri tentang bagaimana makhluk hidup tersusun dari unit super kecil yang disebut <strong>sel</strong>. Isi kartu identitasmu dulu untuk memulai investigasi!")}
+
+          <div class="grid-2">
+            <div class="panel-soft">
+              <h3>Tujuan Investigasi Kita</h3>
+              <ul style="padding-left:1.25rem; margin:0.5rem 0 0; color:var(--text-secondary);">
+                ${APP_CONFIG.learningObjectives.map(tp => `<li style="margin-bottom:0.4rem;">${tp}</li>`).join("")}
+              </ul>
+              <div style="margin-top:1rem; font-size:0.86rem; color:var(--text-muted);">
+                Alokasi: 6 JP (± 120 menit) · Semua jawabanmu tersimpan otomatis di perangkat ini dan bisa diunduh menjadi laporan PDF di akhir misi.
+              </div>
+            </div>
+
+            <div>
+              <div class="field-group">
+                <label class="field-label" for="inpName">Nama Lengkap Detektif <span style="color:var(--accent-rose);">*</span></label>
+                <input id="inpName" class="input-control" type="text" placeholder="Contoh: Raka Pratama" value="${escapeHtml(state.student.name)}" />
+              </div>
+              <div class="grid-2" style="gap:0.85rem;">
+                <div class="field-group">
+                  <label class="field-label" for="inpClass">Kelas <span style="color:var(--accent-rose);">*</span></label>
+                  <input id="inpClass" class="input-control" type="text" placeholder="Contoh: 8B" value="${escapeHtml(state.student.className)}" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="inpAbsent">Nomor Absen <span style="color:var(--accent-rose);">*</span></label>
+                  <input id="inpAbsent" class="input-control" type="text" placeholder="Contoh: 14" value="${escapeHtml(state.student.absentNo)}" />
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="inpDate">Tanggal Investigasi (Otomatis)</label>
+                <input id="inpDate" class="input-control" type="text" value="${escapeHtml(state.student.dateStr)}" readonly />
+              </div>
+              <div id="stage0Msg"></div>
+            </div>
+          </div>
+
+          <div class="stage-footer">
+            <span style="font-size:0.88rem; color:var(--text-muted);">Pastikan nama &amp; kelas terisi benar untuk sertifikat PDF.</span>
+            <button type="button" class="btn btn-primary" id="btnNext0">Mulai Misi 1 →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 1: TEMUKAN MASALAH ---------- */
+    function viewStage1() {
+      const hyps = [
+        { id: "h1", text: "Daun bayam dan sel pipi tersusun atas sel (unit hidup), sedangkan batu tersusun atas mineral tak hidup." },
+        { id: "h2", text: "Semua benda di alam termasuk batu dan plastik pasti tersusun atas sel hidup." },
+        { id: "h3", text: "Hanya tumbuhan yang memiliki sel; hewan dan manusia tidak tersusun atas sel." }
+      ];
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 1</span>
+            <span aria-hidden="true">·</span>
+            <span>TP 1.1: Sel sebagai Unit Terkecil Kehidupan</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[1].title}</h1>
+
+          ${renderMascotBox("Perhatikan tiga barang bukti di meja lab: <strong>potongan batu granit</strong>, <strong>helai daun bayam segar</strong>, dan <strong>setetes air kolam</strong>. Mengapa daun bisa layu lalu pulih saat disiram, sedangkan batu tidak pernah tumbuh?")}
+
+          <div class="grid-3" style="margin-bottom:1.5rem;">
+            <div class="panel-soft" style="text-align:center;">
+              <div style="font-size:2.4rem;" aria-hidden="true">🪨</div>
+              <h4>Bukti A · Batu Granit</h4>
+              <p style="font-size:0.88rem; margin:0;">Keras, tidak tumbuh, tidak bernapas, tersusun atas kristal mineral.</p>
+            </div>
+            <div class="panel-soft" style="text-align:center; background:#ecfdf5; border-color:#a7f3d0;">
+              <div style="font-size:2.4rem;" aria-hidden="true">🌿</div>
+              <h4>Bukti B · Daun Bayam</h4>
+              <p style="font-size:0.88rem; margin:0;">Tumbuh, berfotosintesis, berubah layu bila kekurangan air.</p>
+            </div>
+            <div class="panel-soft" style="text-align:center; background:#eff6ff; border-color:#bfdbfe;">
+              <div style="font-size:2.4rem;" aria-hidden="true">💧</div>
+              <h4>Bukti C · Air Kolam &amp; Pipi</h4>
+              <p style="font-size:0.88rem; margin:0;">Ada makhluk mikroskopis bergerak dan sel lapisan pipi manusia.</p>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m1Question">1. Tuliskan pertanyaan investigasimu sendiri tentang unit penyusun ketiga benda tersebut! <span style="color:var(--accent-rose);">*</span></label>
+            <span class="field-hint">Contoh: "Apa perbedaan penyusun terkecil daun bayam dan batu jika dilihat dengan mikroskop?"</span>
+            <textarea id="m1Question" class="textarea-control" placeholder="Ketik pertanyaan investigasimu di sini...">${escapeHtml(state.m1.focusQuestion)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">2. Pilih dugaan awal (hipotesis) yang paling masuk akal: <span style="color:var(--accent-rose);">*</span></span>
+            <div style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.5rem;">
+              ${hyps.map(h => `
+                <button type="button" class="choice-card ${state.m1.hypothesisChoice === h.id ? "is-selected" : ""}" data-m1-hyp="${h.id}">
+                  <span style="font-weight:800; color:var(--accent-blue);">${state.m1.hypothesisChoice === h.id ? "●" : "○"}</span>
+                  <span>${h.text}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m1Note">3. Jelaskan alasan singkat di balik dugaan awalmu! <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m1Note" class="textarea-control" placeholder="Menurut saya, alasan dugaan ini adalah...">${escapeHtml(state.m1.hypothesisNote)}</textarea>
+          </div>
+
+          <div id="stage1Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="0">← Kembali</button>
+            <button type="button" class="btn btn-primary" id="btnNext1">Lanjut ke Misi 2 →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 2: PELAJARI KONSEP (3D CELL + SKALA + SPESIALISASI) ---------- */
+    function render3DCellSvg(mode) {
+      const selId = state.m2.selectedOrganelle;
+      const isPlant = mode === "plant";
+      const ring = (id) => selId === id ? 'stroke="#f59e0b" stroke-width="4"' : '';
+
+      if (isPlant) {
+        return `
+          <svg viewBox="0 0 420 300" style="width:100%; max-width:460px; display:block; margin:0 auto;" role="img" aria-label="Diagram 3D Sel Tumbuhan Interaktif">
+            <defs>
+              <linearGradient id="wall3d" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/><stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="cyto3d" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ecfdf5"/><stop offset="100%" stop-color="#a7f3d0"/>
+              </linearGradient>
+              <radialGradient id="vac3d" cx="35%" cy="35%" r="70%">
+                <stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#22d3ee"/>
+              </radialGradient>
+              <radialGradient id="nuc3d" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#4338ca"/>
+              </radialGradient>
+            </defs>
+            <!-- Bayangan 3D bawah -->
+            <rect x="44" y="42" width="340" height="232" rx="34" fill="#065f46" opacity="0.28"/>
+            <!-- Dinding Sel -->
+            <g class="organelle-node" tabindex="0" data-org="dinding" aria-label="Dinding Sel">
+              <rect x="36" y="24" width="340" height="232" rx="34" fill="url(#wall3d)" stroke="#065f46" stroke-width="3" ${ring("dinding")}/>
+            </g>
+            <!-- Membran Sel -->
+            <g class="organelle-node" tabindex="0" data-org="membran" aria-label="Membran Sel">
+              <rect x="50" y="38" width="312" height="204" rx="26" fill="#0284c7" opacity="0.85" ${ring("membran")}/>
+            </g>
+            <!-- Sitoplasma -->
+            <g class="organelle-node" tabindex="0" data-org="sitoplasma" aria-label="Sitoplasma">
+              <rect x="56" y="44" width="300" height="192" rx="22" fill="url(#cyto3d)" ${ring("sitoplasma")}/>
+            </g>
+            <!-- Vakuola Sentral Besar 3D -->
+            <g class="organelle-node" tabindex="0" data-org="vakuola" aria-label="Vakuola Besar">
+              <path d="M165 72 C240 66, 315 80, 322 140 C328 198, 255 218, 178 210 C138 206, 134 140, 165 72 Z" fill="url(#vac3d)" stroke="#0891b2" stroke-width="2.5" ${ring("vakuola")}/>
+              <ellipse cx="215" cy="108" rx="32" ry="11" fill="#ffffff" opacity="0.45"/>
+            </g>
+            <!-- Nukleus 3D -->
+            <g class="organelle-node" tabindex="0" data-org="nukleus" aria-label="Nukleus">
+              <circle cx="110" cy="112" r="34" fill="url(#nuc3d)" stroke="#312e81" stroke-width="2.5" ${ring("nukleus")}/>
+              <circle cx="100" cy="101" r="10" fill="#e0e7ff" opacity="0.45"/>
+              <circle cx="114" cy="116" r="10" fill="#312e81"/>
+            </g>
+            <!-- Kloroplas 3D -->
+            <g class="organelle-node" tabindex="0" data-org="kloroplas" aria-label="Kloroplas">
+              <ellipse cx="104" cy="192" rx="24" ry="13" transform="rotate(-18 104 192)" fill="#16a34a" stroke="#14532d" stroke-width="2" ${ring("kloroplas")}/>
+              <ellipse cx="298" cy="70" rx="22" ry="12" transform="rotate(14 298 70)" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+              <line x1="92" y1="192" x2="116" y2="188" stroke="#bbf7d0" stroke-width="2"/>
+            </g>
+            <!-- Mitokondria 3D -->
+            <g class="organelle-node" tabindex="0" data-org="mitokondria" aria-label="Mitokondria">
+              <ellipse cx="305" cy="202" rx="24" ry="12" transform="rotate(-22 305 202)" fill="#f97316" stroke="#9a3412" stroke-width="2" ${ring("mitokondria")}/>
+              <path d="M290 206 Q298 196 305 204 Q312 210 318 198" fill="none" stroke="#ffedd5" stroke-width="2"/>
+            </g>
+            <!-- Label singkat -->
+            <text x="210" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">Klik bagian sel untuk memeriksa fungsi organel!</text>
+          </svg>
+        `;
+      } else {
+        return `
+          <svg viewBox="0 0 420 300" style="width:100%; max-width:460px; display:block; margin:0 auto;" role="img" aria-label="Diagram 3D Sel Hewan Interaktif">
+            <defs>
+              <radialGradient id="animMem" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#93c5fd"/><stop offset="100%" stop-color="#2563eb"/>
+              </radialGradient>
+              <radialGradient id="animCyto" cx="42%" cy="38%" r="65%">
+                <stop offset="0%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#bae6fd"/>
+              </radialGradient>
+              <radialGradient id="nuc3dA" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#a5b4fc"/><stop offset="100%" stop-color="#4338ca"/>
+              </radialGradient>
+            </defs>
+            <!-- Bayangan 3D bawah -->
+            <ellipse cx="214" cy="154" rx="158" ry="110" fill="#1e3a8a" opacity="0.22"/>
+            <!-- Membran Sel Lentur -->
+            <g class="organelle-node" tabindex="0" data-org="membran" aria-label="Membran Sel">
+              <path d="M72 145 C65 72, 148 32, 224 38 C312 45, 368 92, 360 154 C352 218, 286 254, 198 250 C112 246, 78 205, 72 145 Z" fill="url(#animMem)" stroke="#1d4ed8" stroke-width="3" ${ring("membran")}/>
+            </g>
+            <!-- Sitoplasma -->
+            <g class="organelle-node" tabindex="0" data-org="sitoplasma" aria-label="Sitoplasma">
+              <path d="M84 146 C78 82, 152 46, 222 50 C300 55, 348 96, 342 152 C336 206, 278 238, 200 236 C122 234, 90 198, 84 146 Z" fill="url(#animCyto)" ${ring("sitoplasma")}/>
+            </g>
+            <!-- Nukleus di Tengah -->
+            <g class="organelle-node" tabindex="0" data-org="nukleus" aria-label="Nukleus">
+              <circle cx="206" cy="140" r="42" fill="url(#nuc3dA)" stroke="#312e81" stroke-width="2.5" ${ring("nukleus")}/>
+              <circle cx="192" cy="126" r="12" fill="#e0e7ff" opacity="0.45"/>
+              <circle cx="212" cy="145" r="13" fill="#312e81"/>
+            </g>
+            <!-- Mitokondria -->
+            <g class="organelle-node" tabindex="0" data-org="mitokondria" aria-label="Mitokondria">
+              <ellipse cx="128" cy="182" rx="25" ry="13" transform="rotate(24 128 182)" fill="#f97316" stroke="#9a3412" stroke-width="2" ${ring("mitokondria")}/>
+              <path d="M114 176 Q124 188 131 180 Q138 175 142 187" fill="none" stroke="#ffedd5" stroke-width="2"/>
+              <ellipse cx="294" cy="112" rx="22" ry="11" transform="rotate(-18 294 112)" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+            </g>
+            <!-- Sentriol & Lisosom -->
+            <g class="organelle-node" tabindex="0" data-org="sentriol" aria-label="Sentriol dan Lisosom">
+              <rect x="256" y="176" width="22" height="10" rx="3" fill="#e11d48" stroke="#881337" stroke-width="1.8" ${ring("sentriol")}/>
+              <rect x="266" y="166" width="10" height="22" rx="3" fill="#f43f5e" stroke="#881337" stroke-width="1.8"/>
+              <circle cx="136" cy="96" r="14" fill="#fb7185" stroke="#be123c" stroke-width="2"/>
+            </g>
+            <text x="210" y="286" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Klik bagian sel hewan untuk memeriksa fungsi organel!</text>
+          </svg>
+        `;
+      }
+    }
+
+    function viewStage2() {
+      const tab = state.m2.activeTab;
+      const scales = [
+        { label: "1 meter (Tubuh Manusia)", desc: "Organisme utuh tersusun atas triliunan sel yang bekerja sama." },
+        { label: "10 mm (Jaringan Daun)", desc: "Sekumpulan sel sejenis membentuk jaringan epidermis & mesofil." },
+        { label: "50 µm (Sel Tumbuhan/Hewan)", desc: "Ukuran rata-rata sel eukariotik. Mulai terlihat jelas di mikroskop cahaya!" },
+        { label: "2 µm (Bakteri / Mitokondria)", desc: "Sel prokariotik & organel kecil; berada dekat batas resolusi mikroskop cahaya." },
+        { label: "0,025 µm / 25 nm (Ribosom)", desc: "Hanya bisa dilihat dengan mikroskop elektron beresolusi tinggi." }
+      ];
+      const sc = scales[state.m2.scaleIndex] || scales[2];
+      const activeOrg = APP_CONFIG.organelles.find(o => o.id === state.m2.selectedOrganelle) || APP_CONFIG.organelles[0];
+
+      const sortItems = [
+        { id: "dinding", label: "Dinding Sel (Selulosa)" },
+        { id: "kloroplas", label: "Kloroplas" },
+        { id: "sentriol", label: "Sentriol & Lisosom" },
+        { id: "mitokondria", label: "Mitokondria" }
+      ];
+
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 2</span>
+            <span aria-hidden="true">·</span>
+            <span>TP 1.1, 1.3 &amp; 1.4: Konsep Sel, Organel 3D &amp; Spesialisasi</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[2].title}</h1>
+
+          ${renderMascotBox("Gunakan tab materi interaktif di bawah ini! Jelajahi model <strong>Sel 3D Hewan dan Tumbuhan</strong>, lalu selesaikan <strong>Misi Klasifikasi &amp; Urutan Organisasi Kehidupan</strong> di bagian bawah.")}
+
+          <!-- Tab Navigasi Materi -->
+          <div class="tab-bar" role="tablist">
+            <button type="button" role="tab" aria-selected="${tab === "teori"}" class="tab-btn ${tab === "teori" ? "is-active" : ""}" data-m2-tab="teori">1. Teori Sel &amp; Skala</button>
+            <button type="button" role="tab" aria-selected="${tab === "sel3d"}" class="tab-btn ${tab === "sel3d" ? "is-active" : ""}" data-m2-tab="sel3d">2. Lab Sel 3D (Hewan vs Tumbuhan)</button>
+            <button type="button" role="tab" aria-selected="${tab === "spesialisasi"}" class="tab-btn ${tab === "spesialisasi" ? "is-active" : ""}" data-m2-tab="spesialisasi">3. Spesialisasi &amp; Organisasi</button>
+          </div>
+
+          ${tab === "teori" ? `
+            <div class="grid-2" style="margin-bottom:1.5rem;">
+              <div class="panel-soft">
+                <h3>3 Pilar Teori Sel</h3>
+                <ul style="padding-left:1.25rem; margin:0.5rem 0 0;">
+                  <li style="margin-bottom:0.45rem;">Semua makhluk hidup tersusun atas <strong>satu sel (uniseluler)</strong> atau <strong>banyak sel (multiseluler)</strong>.</li>
+                  <li style="margin-bottom:0.45rem;">Sel adalah unit struktural dan fungsional terkecil kehidupan (tempat reaksi kehidupan berlangsung).</li>
+                  <li>Setiap sel berasal dari sel sebelumnya melalui pembelahan sel.</li>
+                </ul>
+              </div>
+              <div class="panel-soft" style="background:#eff6ff; border-color:#bfdbfe;">
+                <div class="range-wrap" style="margin-bottom:0.5rem;">
+                  <div class="range-header">
+                    <label for="scaleSlider">Penjelajah Skala Mikroskopis</label>
+                    <span id="scaleLabelOut" class="tabular-nums" style="color:var(--accent-blue);">${sc.label}</span>
+                  </div>
+                  <input id="scaleSlider" type="range" min="0" max="4" step="1" value="${state.m2.scaleIndex}" />
+                </div>
+                <p id="scaleDescOut" style="margin:0.5rem 0 0; font-weight:600; color:var(--text-primary);">${sc.desc}</p>
+              </div>
+            </div>
+          ` : ""}
+
+          ${tab === "sel3d" ? `
+            <div class="sandbox-split" style="margin-bottom:1.5rem;">
+              <div class="panel-soft" style="text-align:center;">
+                <div class="tab-bar" style="margin-bottom:0.85rem;">
+                  <button type="button" class="tab-btn ${state.m2.cellView === "plant" ? "is-active" : ""}" data-cell-view="plant">🌿 Sel Tumbuhan 3D</button>
+                  <button type="button" class="tab-btn ${state.m2.cellView === "animal" ? "is-active" : ""}" data-cell-view="animal">🐾 Sel Hewan 3D</button>
+                </div>
+                ${render3DCellSvg(state.m2.cellView)}
+              </div>
+
+              <div class="panel-soft">
+                <div style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.35rem;">
+                  Organel Terpilih (${state.m2.inspectedOrganelles.length}/8 diperiksa)
+                </div>
+                <h3 style="color:${activeOrg.color};">${activeOrg.name}</h3>
+                <p style="font-weight:600; color:var(--text-primary);">${activeOrg.desc}</p>
+                <div style="padding:0.65rem 0.85rem; background:#ffffff; border:1.5px solid #e2e8f0; border-radius:10px; margin-bottom:0.85rem; font-size:0.9rem;">
+                  Keberadaan: <strong>${activeOrg.presence === "both" ? "Sel Hewan DAN Sel Tumbuhan" : activeOrg.presence === "plant" ? "Khas Sel Tumbuhan" : "Umumnya pada Sel Hewan"}</strong>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+                  ${APP_CONFIG.organelles.map(o => `
+                    <button type="button" class="btn btn-sm ${state.m2.selectedOrganelle === o.id ? "btn-primary" : "btn-secondary"}" data-org-btn="${o.id}">
+                      ${o.name.split(" ")[0]}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${tab === "spesialisasi" ? `
+            <div style="margin-bottom:1.5rem;">
+              <p>Pada makhluk hidup bersel banyak, sel tidak berbentuk seragam! Sel berdiferensiasi (<strong>spesialisasi</strong>) agar bentuknya cocok dengan tugasnya:</p>
+              <div class="grid-3">
+                ${APP_CONFIG.specializedCells.map(c => `
+                  <div class="panel-soft">
+                    <div style="font-size:0.82rem; font-weight:700; color:var(--accent-blue);">${c.type}</div>
+                    <h4 style="margin-top:0.2rem;">${c.name}</h4>
+                    <p style="font-size:0.86rem; margin-bottom:0.35rem;"><strong>Bentuk:</strong> ${c.shape}</p>
+                    <p style="font-size:0.86rem; margin:0;"><strong>Fungsi:</strong> ${c.job}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          ` : ""}
+
+          <!-- TUGAS WAJIB MISI 2 -->
+          <div class="panel-soft" style="background:#ffffff; border:2px solid #bfdbfe;">
+            <h3>Tantangan Detektif Misi 2 (Wajib Dikerjakan)</h3>
+            <div class="grid-2" style="margin-top:0.85rem;">
+              <div>
+                <span class="field-label">A. Klasifikasikan 4 Organel Berikut:</span>
+                ${sortItems.map(item => `
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.6rem; padding:0.45rem 0.6rem; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                    <span style="font-weight:600; font-size:0.9rem;">${item.label}</span>
+                    <select class="select-control" style="width:auto; min-width:165px; padding:0.4rem;" data-sort-org="${item.id}" aria-label="Kategori ${item.label}">
+                      <option value="">-- Pilih --</option>
+                      <option value="plant" ${state.m2.sortAnswers[item.id] === "plant" ? "selected" : ""}>Khas Sel Tumbuhan</option>
+                      <option value="animal" ${state.m2.sortAnswers[item.id] === "animal" ? "selected" : ""}>Khas Sel Hewan</option>
+                      <option value="both" ${state.m2.sortAnswers[item.id] === "both" ? "selected" : ""}>Ada di Keduanya</option>
+                    </select>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div>
+                <span class="field-label">B. Urutkan Tingkat Organisasi Kehidupan (Terkecil → Terbesar):</span>
+                <div style="display:flex; flex-direction:column; gap:0.45rem;">
+                  ${state.m2.orgOrder.map((lvl, idx) => `
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding:0.45rem 0.7rem; background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                      <span><strong>${idx + 1}.</strong> ${lvl}</span>
+                      <div style="display:flex; gap:0.35rem;">
+                        <button type="button" class="btn btn-secondary btn-sm" data-move-up="${idx}" ${idx === 0 ? "disabled" : ""} aria-label="Naikkan ${lvl}">↑</button>
+                        <button type="button" class="btn btn-secondary btn-sm" data-move-down="${idx}" ${idx === state.m2.orgOrder.length - 1 ? "disabled" : ""} aria-label="Turunkan ${lvl}">↓</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:1rem; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+              <button type="button" class="btn btn-success" id="btnCheckM2">Periksa Jawaban Misi 2</button>
+              <span id="m2FeedbackText" style="font-weight:700;"></span>
+            </div>
+          </div>
+
+          <div id="stage2Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="1">← Kembali</button>
+            <button type="button" class="btn btn-primary" id="btnNext2">Lanjut ke Lab Maya (Misi 3) →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 3: LAB MAYA MIKROSKOP DETEKTIF ---------- */
+    function viewStage3() {
+      const m = computeMicroscopeMetrics();
+      const canRecord = state.m3.records.length;
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 3 · Lab Maya</span>
+            <span aria-hidden="true">·</span>
+            <span>TP 1.2 &amp; 1.3: Perbesaran, Resolusi &amp; Pengamatan Sel</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[3].title}</h1>
+
+          ${renderMascotBox("Saatnya mengoperasikan <strong>Mikroskop Maya</strong>! Coba ubah kombinasi Lensa Okuler, Lensa Objektif, Fokus, dan Cahaya. Rekam minimal <strong>3 percobaan</strong> (disarankan ganti perbesaran pada spesimen yang sama, misalnya 40x, 100x, dan 400x) agar grafikmu di Misi 4 terlihat jelas!")}
+
+          <div class="sandbox-split">
+            <!-- KIRI: STAGE MIKROSKOP -->
+            <div class="microscope-stage">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem; flex-wrap:wrap; gap:0.5rem;">
+                <strong style="font-size:0.95rem;">Lensa Pengamatan: ${escapeHtml(m.spec.name)}</strong>
+                <button type="button" class="btn btn-sm ${state.m3.electronMode ? "btn-amber" : "btn-secondary"}" id="btnToggleElectron">
+                  ${state.m3.electronMode ? "⚡ Mode Elektron Aktif" : "🔬 Uji Banding: Mode Elektron"}
+                </button>
+              </div>
+
+              <div class="eyepiece-wrap">
+                <canvas id="microscopeCanvas" class="microscope-canvas" width="420" height="420" aria-label="Tampilan Mikroskop Maya"></canvas>
+              </div>
+
+              <div style="text-align:center; margin-bottom:0.75rem; font-size:0.86rem; font-weight:700;" id="readoutResStatus">
+                ${m.resolutionStatus}
+              </div>
+
+              <div class="metric-strip">
+                <div class="metric-box">
+                  <span class="metric-label">Perbesaran Total</span>
+                  <span class="metric-val" id="readoutMag">${m.mTotal}x</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Medan Pandang</span>
+                  <span class="metric-val" id="readoutFov">${m.fovUm} µm</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Perkiraan Sel</span>
+                  <span class="metric-val" id="readoutCells">~${m.visibleCellCount} sel</span>
+                </div>
+                <div class="metric-box">
+                  <span class="metric-label">Ketajaman</span>
+                  <span class="metric-val" id="readoutQuality">${m.overallQuality}%</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- KANAN: KONTROL EKSPERIMEN -->
+            <div>
+              <div class="panel-soft" style="margin-bottom:1rem;">
+                <div class="field-group">
+                  <label class="field-label" for="selSpecimen">1. Pilih Preparat / Spesimen</label>
+                  <select id="selSpecimen" class="select-control">
+                    ${APP_CONFIG.microscopeModel.specimens.map(sp => `
+                      <option value="${sp.id}" ${state.m3.specimenId === sp.id ? "selected" : ""}>${sp.name} (${sp.category})</option>
+                    `).join("")}
+                  </select>
+                  <div style="font-size:0.83rem; color:var(--text-muted); margin-top:0.35rem;">
+                    Info: ${m.spec.stainNote} · ${m.spec.visibleStructures}
+                  </div>
+                </div>
+
+                <div class="grid-2" style="gap:0.75rem; margin-bottom:0.85rem;">
+                  <div>
+                    <label class="field-label" for="selEyepiece">2. Lensa Okuler</label>
+                    <select id="selEyepiece" class="select-control">
+                      ${APP_CONFIG.microscopeModel.eyepieceOptions.map(v => `<option value="${v}" ${state.m3.eyepiece === v ? "selected" : ""}>${v}x</option>`).join("")}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="selObjective">3. Lensa Objektif</label>
+                    <select id="selObjective" class="select-control">
+                      ${APP_CONFIG.microscopeModel.objectiveOptions.map(v => `<option value="${v}" ${state.m3.objective === v ? "selected" : ""}>${v}x</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+
+                <div class="range-wrap">
+                  <div class="range-header">
+                    <label for="rngFocus">4. Mikrometer Fokus Halus</label>
+                    <span class="tabular-nums" id="lblFocusVal">${state.m3.focus} unit</span>
+                  </div>
+                  <input id="rngFocus" type="range" min="0" max="100" step="1" value="${state.m3.focus}" />
+                </div>
+
+                <div class="range-wrap" style="margin-bottom:0.65rem;">
+                  <div class="range-header">
+                    <label for="rngLight">5. Bukaan Diafragma (Cahaya)</label>
+                    <span class="tabular-nums" id="lblLightVal">${state.m3.light}%</span>
+                  </div>
+                  <input id="rngLight" type="range" min="20" max="100" step="2" value="${state.m3.light}" />
+                </div>
+
+                <button type="button" class="btn btn-success" id="btnRecordLab" style="width:100%;">
+                  + Rekam Data ke Tabel (${canRecord}/3 minimal)
+                </button>
+              </div>
+
+              <div class="panel-assumption">
+                <strong>Asumsi Simulasi:</strong> Angka medan lensa okuler = 18 mm; batas resolusi mikroskop cahaya diasumsikan 0,25 µm; preparat sudah diberi pewarnaan kontras dan diiris tipis 2D dari bentuk 3D aslinya.
+              </div>
+            </div>
+          </div>
+
+          <!-- TABEL DATA SIMULASI -->
+          <div style="margin-top:1.35rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+              <h3>Tabel Pengamatan (Data Simulasi)</h3>
+              ${state.m3.records.length > 0 ? `<button type="button" class="btn btn-secondary btn-sm" id="btnClearRecords">Kosongkan Tabel</button>` : ""}
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Spesimen</th>
+                    <th>Okuler</th>
+                    <th>Objektif</th>
+                    <th>Perbesaran Total</th>
+                    <th>Medan Pandang</th>
+                    <th>Jml Sel Tampak</th>
+                    <th>Ketajaman</th>
+                  </tr>
+                </thead>
+                <tbody id="labTableBody">
+                  ${state.m3.records.length === 0 ? `
+                    <tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:1.25rem;">Belum ada data. Atur mikroskop lalu klik "Rekam Data ke Tabel".</td></tr>
+                  ` : state.m3.records.map((r, i) => `
+                    <tr>
+                      <td class="tabular-nums">${i + 1}</td>
+                      <td>${escapeHtml(r.specimenName)}</td>
+                      <td class="tabular-nums">${r.eyepiece}x</td>
+                      <td class="tabular-nums">${r.objective}x</td>
+                      <td class="tabular-nums"><strong>${r.mTotal}x</strong></td>
+                      <td class="tabular-nums">${r.fovUm} µm</td>
+                      <td class="tabular-nums">~${r.visibleCellCount}</td>
+                      <td class="tabular-nums">${r.quality}% (${r.mode})</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- VARIABEL PENELITIAN -->
+          <div class="grid-3" style="margin-top:1.35rem;">
+            <div class="field-group">
+              <label class="field-label" for="m3VarBebas">Variabel Bebas (yang kamu ubah) <span style="color:var(--accent-rose);">*</span></label>
+              <input id="m3VarBebas" class="input-control" type="text" placeholder="Contoh: Perbesaran lensa objektif" value="${escapeHtml(state.m3.varBebas)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m3VarTerikat">Variabel Terikat (yang diukur) <span style="color:var(--accent-rose);">*</span></label>
+              <input id="m3VarTerikat" class="input-control" type="text" placeholder="Contoh: Medan pandang &amp; ketajaman" value="${escapeHtml(state.m3.varTerikat)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m3VarKontrol">Variabel Kontrol (yang dijaga tetap) <span style="color:var(--accent-rose);">*</span></label>
+              <input id="m3VarKontrol" class="input-control" type="text" placeholder="Contoh: Jenis spesimen &amp; okuler" value="${escapeHtml(state.m3.varKontrol)}" />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m3LabNote">Catatan Pengamatan (apa perbedaan saat perbesaran dinaikkan hingga &gt;1000x?) <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m3LabNote" class="textarea-control" placeholder="Tuliskan apa yang terjadi pada ukuran sel, jumlah sel, dan ketajamannya...">${escapeHtml(state.m3.labNote)}</textarea>
+          </div>
+
+          <div id="stage3Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="2">← Kembali</button>
+            <button type="button" class="btn btn-primary" id="btnNext3">Olah Data di Misi 4 →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 4: OLAH DATA & GRAFIK ---------- */
+    function viewStage4() {
+      const recs = state.m3.records;
+      const sampleRec = recs[0] || { eyepiece: 10, objective: 40, mTotal: 400, fovUm: 45, visibleCellCount: 1 };
+      const expectedTotal = sampleRec.eyepiece * sampleRec.objective;
+
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 4 · Matematika &amp; Analisis</span>
+            <span aria-hidden="true">·</span>
+            <span>TP 1.2: Mengolah Data Mikroskopi</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[4].title}</h1>
+
+          ${renderMascotBox("Data percobaanmu dari Lab Maya sudah kuubah menjadi grafik otomatis! Sekarang bantu aku memverifikasi rumus perbesaran dan membaca pola grafik.")}
+
+          <div class="grid-2" style="margin-bottom:1.25rem;">
+            <div class="chart-wrap">
+              <canvas id="dataChartCanvas" width="620" height="330" aria-label="Grafik Hubungan Perbesaran Total dan Medan Pandang"></canvas>
+            </div>
+
+            <div class="panel-soft">
+              <h3>Verifikasi Rumus Matematika</h3>
+              <p style="font-size:0.92rem;">Rumus perbesaran total mikroskop cahaya adalah:<br/>
+                <span class="tabular-nums" style="font-weight:700; color:var(--accent-blue);">M_total = M_okuler × M_objektif</span>
+              </p>
+              <p style="font-size:0.92rem;">Berdasarkan data percobaan pertamamu (Okuler <strong>${sampleRec.eyepiece}x</strong> dan Objektif <strong>${sampleRec.objective}x</strong>), berapakah perbesaran totalnya?</p>
+              <div style="display:flex; gap:0.5rem; align-items:center;">
+                <input id="m4CalcInput" class="input-control tabular-nums" type="number" placeholder="Angka saja, mis. ${expectedTotal}" value="${escapeHtml(state.m4.calcAnswer)}" style="max-width:190px;" />
+                <button type="button" class="btn btn-success btn-sm" id="btnCheckCalc">Cek Hitungan</button>
+              </div>
+              <div id="m4CalcFeedback" style="margin-top:0.65rem; font-weight:700; font-size:0.9rem;"></div>
+
+              <div style="margin-top:1rem; padding-top:0.85rem; border-top:1px solid #cbd5e1; font-size:0.86rem;">
+                <strong>Ringkasan Data Simulasi:</strong><br/>
+                Tercatat <strong>${recs.length}</strong> percobaan. Perbesaran terkecil: <span class="tabular-nums">${Math.min(...recs.map(r => r.mTotal))}x</span>, terbesar: <span class="tabular-nums">${Math.max(...recs.map(r => r.mTotal))}x</span>.
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m4Pattern">Interpretasi Pola Grafik: Bagaimana hubungan antara Perbesaran Total dengan Diameter Medan Pandang (µm) dan Jumlah Sel Tampak? <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m4Pattern" class="textarea-control" placeholder="Contoh: Semakin besar perbesaran total, diameter medan pandang semakin ... sehingga jumlah sel yang tampak ...">${escapeHtml(state.m4.patternInterpretation)}</textarea>
+          </div>
+
+          <div id="stage4Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="3">← Kembali ke Lab Maya</button>
+            <button type="button" class="btn btn-primary" id="btnNext4">Rancang Solusi di Misi 5 →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 5: RANCANG SOLUSI (TEKNOLOGI/REKAYASA) ---------- */
+    function viewStage5() {
+      // Simulasi mini respon sel terhadap lingkungan (laju fotosintesis kloroplas & turgor vakuola + transport O2 eritrosit)
+      const turgorHealth = Math.round(Math.min(100, state.m5.simWaterPct * 0.75 + state.m5.simLightPct * 0.25));
+      const o2Delivery = Math.round(Math.min(100, state.m5.simOxygenPct * 0.9 + 10));
+
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 5 · Rekayasa &amp; Penerapan</span>
+            <span aria-hidden="true">·</span>
+            <span>TP 1.3 &amp; 1.4: Spesialisasi Sel &amp; Bio-Inovasi</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[5].title}</h1>
+
+          ${renderMascotBox("Dua kasus darurat masuk ke markas detektif! (A) Tanaman hias sekolah mendadak layu meski cukup cahaya; (B) Atlet pelari cepat mengalami kelelahan karena suplai oksigen kurang optimal. Analisis sel target yang berperan dan rancang solusinya!")}
+
+          <div class="grid-2" style="margin-bottom:1.25rem;">
+            <div class="panel-soft">
+              <label class="field-label" for="m5CaseA">Kasus A: Organel &amp; Sel Tumbuhan mana yang paling berperan menjaga kesegaran daun serta fotosintesis? <span style="color:var(--accent-rose);">*</span></label>
+              <select id="m5CaseA" class="select-control" style="margin-bottom:0.85rem;">
+                <option value="">-- Pilih Target Sel/Organel --</option>
+                <option value="vakuola_akar" ${state.m5.caseA_target === "vakuola_akar" ? "selected" : ""}>Sel Rambut Akar (penyerap air) + Vakuola &amp; Dinding Sel (turgiditas)</option>
+                <option value="eritrosit" ${state.m5.caseA_target === "eritrosit" ? "selected" : ""}>Sel Darah Merah</option>
+                <option value="sentriol" ${state.m5.caseA_target === "sentriol" ? "selected" : ""}>Sentriol Hewan</option>
+              </select>
+
+              <div class="range-wrap">
+                <div class="range-header">
+                  <label for="m5Water">Uji Kadar Air Media Tanam</label>
+                  <span id="m5WaterVal" class="tabular-nums">${state.m5.simWaterPct}%</span>
+                </div>
+                <input id="m5Water" type="range" min="15" max="100" step="5" value="${state.m5.simWaterPct}" />
+              </div>
+              <div class="range-wrap" style="margin-bottom:0.5rem;">
+                <div class="range-header">
+                  <label for="m5Light">Uji Cahaya untuk Kloroplas</label>
+                  <span id="m5LightVal" class="tabular-nums">${state.m5.simLightPct}%</span>
+                </div>
+                <input id="m5Light" type="range" min="20" max="100" step="5" value="${state.m5.simLightPct}" />
+              </div>
+              <div class="feedback-box ${turgorHealth >= 65 ? "feedback-ok" : "feedback-warn"}" id="m5SimPlantOut" style="margin-top:0.4rem;">
+                Status Vakuola &amp; Kloroplas (Simulasi): ${turgorHealth}% · ${turgorHealth >= 65 ? "Turgid & Segar" : "Mulai Layu (Kurang Air)"}
+              </div>
+            </div>
+
+            <div class="panel-soft">
+              <label class="field-label" for="m5CaseB">Kasus B: Sel terspesialisasi manakah yang bertugas mengangkut oksigen ke seluruh sel otot? <span style="color:var(--accent-rose);">*</span></label>
+              <select id="m5CaseB" class="select-control" style="margin-bottom:0.85rem;">
+                <option value="">-- Pilih Sel Terspesialisasi --</option>
+                <option value="eritrosit_bikonkaf" ${state.m5.caseB_target === "eritrosit_bikonkaf" ? "selected" : ""}>Sel Darah Merah (Eritrosit bikonkaf) menuju Sel Otot</option>
+                <option value="palisade" ${state.m5.caseB_target === "palisade" ? "selected" : ""}>Sel Palisade Daun</option>
+                <option value="epidermis_bawang" ${state.m5.caseB_target === "epidermis_bawang" ? "selected" : ""}>Sel Epidermis Bawang</option>
+              </select>
+
+              <div class="range-wrap" style="margin-bottom:0.5rem;">
+                <div class="range-header">
+                  <label for="m5O2">Uji Efisiensi Pengikatan Oksigen</label>
+                  <span id="m5O2Val" class="tabular-nums">${state.m5.simOxygenPct}%</span>
+                </div>
+                <input id="m5O2" type="range" min="30" max="100" step="5" value="${state.m5.simOxygenPct}" />
+              </div>
+              <div class="feedback-box ${o2Delivery >= 70 ? "feedback-ok" : "feedback-warn"}" id="m5SimO2Out" style="margin-top:0.4rem;">
+                Suplai O2 ke Mitokondria Otot (Simulasi): ${o2Delivery}% · ${o2Delivery >= 70 ? "Energi ATP Optimal" : "Respirasi Sel Melambat"}
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m5Plan">1. Rancangan Solusi Bio-Inovasi (sistem irigasi cerdas untuk sel tumbuhan &amp; saran kebugaran bagi sel darah merah/otot): <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m5Plan" class="textarea-control" placeholder="Jelaskan rancangan perawatan/alat sederhana berbasis prinsip sel...">${escapeHtml(state.m5.designPlan)}</textarea>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="m5Reason">2. Alasan Ilmiah (mengapa solusi bekerja di tingkat sel/organel?) <span style="color:var(--accent-rose);">*</span></label>
+              <textarea id="m5Reason" class="textarea-control" placeholder="Hubungkan dengan vakuola, rambut akar, eritrosit, dan mitokondria...">${escapeHtml(state.m5.designReason)}</textarea>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m5Predict">3. Prediksi Hasil jika solusi diterapkan selama 7 hari: <span style="color:var(--accent-rose);">*</span></label>
+              <textarea id="m5Predict" class="textarea-control" placeholder="Prediksi perubahan yang terukur pada tanaman dan tubuh...">${escapeHtml(state.m5.designPrediction)}</textarea>
+            </div>
+          </div>
+
+          <div id="stage5Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="4">← Kembali</button>
+            <button type="button" class="btn btn-primary" id="btnNext5">Lanjut ke Simpulan (Misi 6) →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 6: SIMPULKAN & REFLEKSI ---------- */
+    function viewStage6() {
+      const verdicts = [
+        { id: "sesuai", label: "✓ Hipotesis awalku TERBUKTI benar dan semakin lengkap" },
+        { id: "revisi", label: "↺ Hipotesis awalku perlu DIREVISI setelah melihat data Lab Maya" }
+      ];
+      const ratings = [
+        { id: "paham_penuh", label: "⭐⭐⭐ Sangat Paham & Siap Mengajar Teman" },
+        { id: "paham_cukup", label: "⭐⭐ Paham Cukup Baik" },
+        { id: "perlu_latih", label: "⭐ Masih Perlu Latihan Tambahan" }
+      ];
+
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 6 · Simpulan &amp; Refleksi</span>
+            <span aria-hidden="true">·</span>
+            <span>Keterkaitan Hipotesis &amp; Kehidupan Sehari-hari</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[6].title}</h1>
+
+          ${renderMascotBox("Mari kita bandingkan catatan dugaan awalmu di Misi 1 dengan bukti ilmiah yang sudah kamu temukan hingga Misi 5!")}
+
+          <div class="panel-soft" style="margin-bottom:1.25rem; background:#eff6ff; border-color:#bfdbfe;">
+            <div style="font-size:0.85rem; font-weight:700; color:var(--accent-blue-dark);">Kilas Balik Catatanmu di Misi 1:</div>
+            <p style="margin:0.35rem 0 0;"><strong>Pertanyaan:</strong> ${escapeHtml(state.m1.focusQuestion || "-")}</p>
+            <p style="margin:0.25rem 0 0;"><strong>Alasan Awal:</strong> ${escapeHtml(state.m1.hypothesisNote || "-")}</p>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">1. Evaluasi terhadap Hipotesis Awalmu: <span style="color:var(--accent-rose);">*</span></span>
+            <div class="grid-2" style="gap:0.75rem; margin-top:0.4rem;">
+              ${verdicts.map(v => `
+                <button type="button" class="choice-card ${state.m6.hypothesisVerdict === v.id ? "is-selected" : ""}" data-m6-verdict="${v.id}">
+                  <span>${v.label}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m6Conclusion">2. Tuliskan Kesimpulan Utamamu (mencakup unit sel, mikroskop/resolusi, sel hewan vs tumbuhan, dan spesialisasi): <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m6Conclusion" class="textarea-control" placeholder="Berdasarkan eksperimen, saya menyimpulkan bahwa...">${escapeHtml(state.m6.conclusionText)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="m6Daily">3. Kaitan dengan Kehidupan Sehari-hari (contoh: cara sayur tetap segar, penggunaan mikroskop di rumah sakit, dll.): <span style="color:var(--accent-rose);">*</span></label>
+            <textarea id="m6Daily" class="textarea-control" placeholder="Dalam kehidupan sehari-hari, konsep sel bermanfaat untuk...">${escapeHtml(state.m6.dailyLifeLink)}</textarea>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">4. Refleksi Pemahaman Diri: <span style="color:var(--accent-rose);">*</span></span>
+            <div style="display:flex; flex-direction:column; gap:0.55rem; margin-top:0.4rem;">
+              ${ratings.map(r => `
+                <button type="button" class="choice-card ${state.m6.selfRating === r.id ? "is-selected" : ""}" data-m6-rating="${r.id}">
+                  <span>${r.label}</span>
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label class="field-label" for="m6Str">Hal yang paling kamu kuasai:</label>
+              <input id="m6Str" class="input-control" type="text" placeholder="Misal: Membedakan perbesaran &amp; resolusi" value="${escapeHtml(state.m6.reflectionStrength)}" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="m6Next">Hal yang masih ingin kamu pelajari lagi:</label>
+              <input id="m6Next" class="input-control" type="text" placeholder="Misal: Cara kerja mikroskop elektron" value="${escapeHtml(state.m6.reflectionNext)}" />
+            </div>
+          </div>
+
+          <div id="stage6Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="5">← Kembali</button>
+            <button type="button" class="btn btn-primary" id="btnNext6">Masuk Evaluasi Akhir (Misi 7) →</button>
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 7: EVALUASI AKHIR (5 SOAL + HINT BERTINGKAT) ---------- */
+    function viewStage7() {
+      const qs = APP_CONFIG.quizQuestions;
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Misi 7 · Evaluasi Kasus</span>
+            <span aria-hidden="true">·</span>
+            <span>5 Soal Pemahaman Mendalam</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[7].title}</h1>
+
+          ${renderMascotBox("Uji ketajaman analisismu lewat 5 kasus akhir! Jika ragu, kamu boleh membuka <strong>Petunjuk 1</strong> atau <strong>Petunjuk 2</strong> sebelum mengunci seluruh jawaban.")}
+
+          <div style="display:flex; flex-direction:column; gap:1.35rem;">
+            ${qs.map((q, qIdx) => {
+              const chosen = state.m7.answers[q.id];
+              const hUsed = state.m7.hintsUsed[q.id] || 0;
+              return `
+                <div class="panel-soft" style="background:#ffffff;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.45rem; flex-wrap:wrap;">
+                    <span style="font-weight:800; color:var(--accent-blue);">Soal ${qIdx + 1} · ${q.tp}</span>
+                    ${!state.m7.submitted ? `
+                      <button type="button" class="btn btn-secondary btn-sm" data-hint-q="${q.id}" ${hUsed >= 2 ? "disabled" : ""}>
+                        💡 ${hUsed === 0 ? "Minta Petunjuk 1" : hUsed === 1 ? "Minta Petunjuk 2" : "Semua Petunjuk Terbuka"}
+                      </button>
+                    ` : ""}
+                  </div>
+                  <p style="font-weight:700; color:var(--text-primary); margin-bottom:0.75rem;">${q.prompt}</p>
+
+                  ${hUsed > 0 ? `
+                    <div class="panel-assumption" style="margin-bottom:0.75rem;">
+                      ${q.hints.slice(0, hUsed).map(h => `<div>${h}</div>`).join("")}
+                    </div>
+                  ` : ""}
+
+                  <div style="display:flex; flex-direction:column; gap:0.5rem;">
+                    ${q.options.map((opt, oIdx) => {
+                      let cls = "";
+                      if (state.m7.submitted) {
+                        if (opt.ok) cls = "is-correct";
+                        else if (chosen === oIdx && !opt.ok) cls = "is-wrong";
+                      } else if (chosen === oIdx) {
+                        cls = "is-selected";
+                      }
+                      return `
+                        <button type="button" class="choice-card ${cls}" data-quiz-q="${q.id}" data-quiz-opt="${oIdx}" ${state.m7.submitted ? "disabled" : ""}>
+                          <span style="font-weight:800;">${String.fromCharCode(65 + oIdx)}.</span>
+                          <span>${opt.text}</span>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+
+                  ${state.m7.submitted && chosen !== undefined ? `
+                    <div class="feedback-box ${q.options[chosen].ok ? "feedback-ok" : "feedback-err"}">
+                      ${q.options[chosen].ok ? "✓ " : "✕ "}${q.options[chosen].feedback}
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+
+          <div id="stage7Msg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="6">← Kembali</button>
+            ${!state.m7.submitted ? `
+              <button type="button" class="btn btn-success" id="btnSubmitQuiz">Kunci &amp; Periksa Semua Jawaban</button>
+            ` : `
+              <button type="button" class="btn btn-primary" id="btnNext7">Lihat Rekap &amp; Unduh PDF →</button>
+            `}
+          </div>
+        </article>
+      `;
+    }
+
+    /* ---------- TAHAP 8: REKAP, LENCANA, FAKTA SAINS & UNDUH PDF ---------- */
+    function getDetectiveLevel(totalPts) {
+      if (totalPts >= 420) return "Pakar Mikroskopi Utama (Level 4)";
+      if (totalPts >= 320) return "Inspektur Sel Senior (Level 3)";
+      if (totalPts >= 200) return "Detektif Muda Terlatih (Level 2)";
+      return "Detektif Magang (Level 1)";
+    }
+
+    function computeUnlockedBadges() {
+      return {
+        b0: Boolean(state.student.name && state.student.className),
+        b1: Boolean(state.m1.focusQuestion && state.m1.hypothesisChoice),
+        b2: Boolean(state.m2.m2Checked),
+        b3: state.m3.records.length >= 3,
+        b4: Boolean(state.m4.patternInterpretation && state.m4.calcChecked),
+        b5: Boolean(state.m5.designPlan && state.m5.caseA_target && state.m5.caseB_target),
+        b6: Boolean(state.m6.conclusionText && state.m6.selfRating),
+        b7: Boolean(state.m7.submitted)
+      };
+    }
+
+    function viewStage8() {
+      const unlocked = computeUnlockedBadges();
+      const level = getDetectiveLevel(state.points);
+      const allReady = unlocked.b0 && unlocked.b1 && unlocked.b3 && unlocked.b4 && unlocked.b5 && unlocked.b6 && unlocked.b7;
+
+      return `
+        <article class="card-3d">
+          <div class="stage-kicker">
+            <span>Tahap 8 · Laporan Akhir</span>
+            <span aria-hidden="true">·</span>
+            <span>Rekap Kasus &amp; Ekspor PDF</span>
+          </div>
+          <h1 class="stage-title">${APP_CONFIG.stages[8].title}</h1>
+
+          ${renderMascotBox(`Selamat, <strong>${escapeHtml(state.student.name || "Detektif")}</strong>! Kamu telah menyelesaikan investigasi dunia sel dengan total <strong>${state.points} poin</strong> dan meraih peringkat <strong>${level}</strong>.`)}
+
+          <div class="grid-3" style="margin-bottom:1.5rem;">
+            <div class="panel-soft" style="text-align:center; background:#eff6ff; border-color:#bfdbfe;">
+              <div style="font-size:0.85rem; color:var(--text-muted);">Skor Evaluasi (Misi 7)</div>
+              <div class="tabular-nums" style="font-size:1.85rem; font-weight:800; color:var(--accent-blue);">${state.m7.quizScore} / 100</div>
+            </div>
+            <div class="panel-soft" style="text-align:center; background:#ecfdf5; border-color:#a7f3d0;">
+              <div style="font-size:0.85rem; color:var(--text-muted);">Total Poin Misi</div>
+              <div class="tabular-nums" style="font-size:1.85rem; font-weight:800; color:var(--accent-green);">${state.points} Poin</div>
+            </div>
+            <div class="panel-soft" style="text-align:center; background:#fffbeb; border-color:#fde68a;">
+              <div style="font-size:0.85rem; color:var(--text-muted);">Peringkat Detektif</div>
+              <div style="font-size:1.05rem; font-weight:800; color:var(--accent-amber-dark); margin-top:0.4rem;">${level}</div>
+            </div>
+          </div>
+
+          <h3>Koleksi Lencana Detektif</h3>
+          <div class="badge-grid" style="margin-bottom:1.5rem;">
+            ${APP_CONFIG.badges.map(b => `
+              <div class="badge-tile ${unlocked[b.id] ? "is-unlocked" : ""}">
+                <div style="font-size:2rem;" aria-hidden="true">${unlocked[b.id] ? b.icon : "🔒"}</div>
+                <div style="font-weight:800; font-size:0.9rem; margin-top:0.25rem;">${b.name}</div>
+                <div style="font-size:0.78rem; color:var(--text-muted);">${b.req}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <!-- Hidden offscreen chart canvas fallback ensures fresh chart capture for PDF -->
+          <div class="panel-soft" style="margin-bottom:1.5rem;">
+            <h3>Grafik Hasil Pengamatanmu (Terlampir di PDF)</h3>
+            <div class="chart-wrap" style="margin-top:0.65rem;">
+              <canvas id="dataChartCanvas" width="620" height="330" aria-label="Grafik Ringkasan PDF"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-soft" style="margin-bottom:1.5rem; background:#ffffff;">
+            <h3>Fakta Sains &amp; Sumber Rujukan</h3>
+            <ul style="padding-left:1.25rem; margin:0.5rem 0 0; font-size:0.9rem; color:var(--text-secondary);">
+              <li><strong>Buku Teks Resmi:</strong> Buku Ilmu Pengetahuan Alam SMP/MTs Kelas VIII Kurikulum Merdeka (Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi).</li>
+              <li><strong>Teori Sel Klasik:</strong> Pengamatan awal sel oleh Robert Hooke dan Antonie van Leeuwenhoek, serta perumusan Teori Sel oleh Matthias Schleiden, Theodor Schwann, dan Rudolf Virchow.</li>
+              <li><strong>Prinsip Optik Mikroskop:</strong> Rumus perbesaran total lensa majemuk dan batas difraksi resolusi cahaya tampak (~0,2–0,25 µm) sesuai prinsip optik mikroskopi standar.</li>
+            </ul>
+          </div>
+
+          <div id="pdfStatusMsg"></div>
+
+          <div class="stage-footer">
+            <button type="button" class="btn btn-secondary" data-nav="7">← Kembali ke Evaluasi</button>
+            <button type="button" class="btn btn-success" id="btnDownloadPdf" ${allReady ? "" : "disabled"}>
+              📄 Unduh Laporan LKPD (PDF)
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * EVENT BINDING PER TAHAP & VALIDASI RAMAH
+     * =========================================================================
+     */
+    function showMsg(elId, text, type) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.innerHTML = `<div class="feedback-box ${type === "err" ? "feedback-err" : type === "warn" ? "feedback-warn" : "feedback-ok"}">${text}</div>`;
+    }
+
+    function bindStageEvents(stage) {
+      // Back navigation buttons
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          playTone("click");
+          state.currentStage = Number(btn.getAttribute("data-nav"));
+          saveState();
+          renderApp();
+        });
+      });
+
+      if (stage === 0) {
+        const inpName = document.getElementById("inpName");
+        const inpClass = document.getElementById("inpClass");
+        const inpAbsent = document.getElementById("inpAbsent");
+        inpName.addEventListener("input", () => { state.student.name = inpName.value; saveState(); });
+        inpClass.addEventListener("input", () => { state.student.className = inpClass.value; saveState(); });
+        inpAbsent.addEventListener("input", () => { state.student.absentNo = inpAbsent.value; saveState(); });
+        document.getElementById("btnNext0").addEventListener("click", () => {
+          if (!state.student.name.trim() || !state.student.className.trim() || !state.student.absentNo.trim()) {
+            playTone("warn");
+            showMsg("stage0Msg", "Isi Nama Lengkap, Kelas, dan Nomor Absen terlebih dahulu ya, Detektif!", "err");
+            return;
+          }
+          awardOnce("s0", 30);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 1);
+          state.currentStage = 1;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 1) {
+        const qEl = document.getElementById("m1Question");
+        const nEl = document.getElementById("m1Note");
+        qEl.addEventListener("input", () => { state.m1.focusQuestion = qEl.value; saveState(); });
+        nEl.addEventListener("input", () => { state.m1.hypothesisNote = nEl.value; saveState(); });
+        document.querySelectorAll("[data-m1-hyp]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            state.m1.hypothesisChoice = btn.getAttribute("data-m1-hyp");
+            saveState();
+            renderApp();
+          });
+        });
+        document.getElementById("btnNext1").addEventListener("click", () => {
+          if (state.m1.focusQuestion.trim().length < 5 || !state.m1.hypothesisChoice || state.m1.hypothesisNote.trim().length < 5) {
+            playTone("warn");
+            showMsg("stage1Msg", "Lengkapi pertanyaan investigasi, pilihan hipotesis, dan alasan singkatmu terlebih dahulu.", "err");
+            return;
+          }
+          awardOnce("s1", 50);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 2);
+          state.currentStage = 2;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 2) {
+        document.querySelectorAll("[data-m2-tab]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            state.m2.activeTab = btn.getAttribute("data-m2-tab");
+            saveState();
+            renderApp();
+          });
+        });
+        const scSlider = document.getElementById("scaleSlider");
+        if (scSlider) {
+          const scales = [
+            { label: "1 meter (Tubuh Manusia)", desc: "Organisme utuh tersusun atas triliunan sel yang bekerja sama." },
+            { label: "10 mm (Jaringan Daun)", desc: "Sekumpulan sel sejenis membentuk jaringan epidermis & mesofil." },
+            { label: "50 µm (Sel Tumbuhan/Hewan)", desc: "Ukuran rata-rata sel eukariotik. Mulai terlihat jelas di mikroskop cahaya!" },
+            { label: "2 µm (Bakteri / Mitokondria)", desc: "Sel prokariotik & organel kecil; berada dekat batas resolusi mikroskop cahaya." },
+            { label: "0,025 µm / 25 nm (Ribosom)", desc: "Hanya bisa dilihat dengan mikroskop elektron beresolusi tinggi." }
+          ];
+          scSlider.addEventListener("input", () => {
+            state.m2.scaleIndex = Number(scSlider.value);
+            const cur = scales[state.m2.scaleIndex] || scales[2];
+            const lbl = document.getElementById("scaleLabelOut");
+            const dsc = document.getElementById("scaleDescOut");
+            if (lbl) lbl.textContent = cur.label;
+            if (dsc) dsc.textContent = cur.desc;
+            saveState();
+          });
+        }
+        document.querySelectorAll("[data-cell-view]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            state.m2.cellView = btn.getAttribute("data-cell-view");
+            saveState();
+            renderApp();
+          });
+        });
+        const selectOrganelle = (orgId) => {
+          playTone("click");
+          state.m2.selectedOrganelle = orgId;
+          if (!state.m2.inspectedOrganelles.includes(orgId)) {
+            state.m2.inspectedOrganelles.push(orgId);
+          }
+          saveState();
+          renderApp();
+        };
+        document.querySelectorAll("[data-org]").forEach(node => {
+          node.addEventListener("click", () => selectOrganelle(node.getAttribute("data-org")));
+          node.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectOrganelle(node.getAttribute("data-org"));
+            }
+          });
+        });
+        document.querySelectorAll("[data-org-btn]").forEach(btn => {
+          btn.addEventListener("click", () => selectOrganelle(btn.getAttribute("data-org-btn")));
+        });
+        document.querySelectorAll("[data-sort-org]").forEach(sel => {
+          sel.addEventListener("change", () => {
+            const key = sel.getAttribute("data-sort-org");
+            state.m2.sortAnswers[key] = sel.value;
+            state.m2.m2Checked = false;
+            saveState();
+          });
+        });
+        document.querySelectorAll("[data-move-up]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-move-up"));
+            if (idx > 0) {
+              playTone("click");
+              const arr = state.m2.orgOrder;
+              [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+              state.m2.m2Checked = false;
+              saveState();
+              renderApp();
+            }
+          });
+        });
+        document.querySelectorAll("[data-move-down]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-move-down"));
+            const arr = state.m2.orgOrder;
+            if (idx < arr.length - 1) {
+              playTone("click");
+              [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+              state.m2.m2Checked = false;
+              saveState();
+              renderApp();
+            }
+          });
+        });
+        document.getElementById("btnCheckM2").addEventListener("click", () => {
+          const sa = state.m2.sortAnswers;
+          if (!sa.dinding || !sa.kloroplas || !sa.sentriol || !sa.mitokondria) {
+            playTone("warn");
+            showMsg("stage2Msg", "Pilih kategori untuk keempat organel di bagian A sebelum memeriksa.", "warn");
+            return;
+          }
+          const sortOk = sa.dinding === "plant" && sa.kloroplas === "plant" && sa.sentriol === "animal" && sa.mitokondria === "both";
+          const targetOrder = ["Sel", "Jaringan", "Organ", "Sistem Organ", "Organisme"];
+          const orderOk = state.m2.orgOrder.every((v, i) => v === targetOrder[i]);
+          const fb = document.getElementById("m2FeedbackText");
+          if (sortOk && orderOk) {
+            state.m2.m2Checked = true;
+            state.m2.m2Score = 100;
+            awardOnce("s2", 60);
+            playTone("win");
+            launchConfetti();
+            fb.style.color = "#059669";
+            fb.textContent = "✓ Hebat! Klasifikasi organel dan urutan organisasi kehidupan tepat 100%!";
+            showMsg("stage2Msg", "Semua konsep Misi 2 terverifikasi benar! Kamu siap masuk Lab Maya.", "ok");
+          } else {
+            playTone("warn");
+            fb.style.color = "#d97706";
+            const msgParts = [];
+            if (!sortOk) msgParts.push("Periksa bagian A (ingat: mitokondria dimiliki sel hewan DAN tumbuhan!).");
+            if (!orderOk) msgParts.push("Periksa urutan B: mulai dari Sel → Jaringan → Organ → Sistem Organ → Organisme.");
+            fb.textContent = "Masih ada yang keliru.";
+            showMsg("stage2Msg", msgParts.join(" "), "warn");
+          }
+          saveState();
+        });
+        document.getElementById("btnNext2").addEventListener("click", () => {
+          if (!state.m2.m2Checked) {
+            playTone("warn");
+            showMsg("stage2Msg", "Selesaikan dan klik 'Periksa Jawaban Misi 2' hingga benar agar kamu siap mengoperasikan Lab Maya!", "err");
+            return;
+          }
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 3);
+          state.currentStage = 3;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 3) {
+        const triggerCanvas = () => {
+          if (!microscopeAnimFrame) {
+            microscopeAnimFrame = requestAnimationFrame(drawMicroscopeLoop);
+          }
+        };
+        triggerCanvas();
+
+        document.getElementById("selSpecimen").addEventListener("change", (e) => {
+          playTone("click");
+          state.m3.specimenId = e.target.value;
+          saveState();
+          renderApp();
+        });
+        document.getElementById("selEyepiece").addEventListener("change", (e) => {
+          playTone("click");
+          state.m3.eyepiece = Number(e.target.value);
+          saveState();
+          triggerCanvas();
+        });
+        document.getElementById("selObjective").addEventListener("change", (e) => {
+          playTone("click");
+          state.m3.objective = Number(e.target.value);
+          saveState();
+          triggerCanvas();
+        });
+        document.getElementById("rngFocus").addEventListener("input", (e) => {
+          state.m3.focus = Number(e.target.value);
+          document.getElementById("lblFocusVal").textContent = `${state.m3.focus} unit`;
+          saveState();
+          triggerCanvas();
+        });
+        document.getElementById("rngLight").addEventListener("input", (e) => {
+          state.m3.light = Number(e.target.value);
+          document.getElementById("lblLightVal").textContent = `${state.m3.light}%`;
+          saveState();
+          triggerCanvas();
+        });
+        document.getElementById("btnToggleElectron").addEventListener("click", () => {
+          playTone("click");
+          state.m3.electronMode = !state.m3.electronMode;
+          saveState();
+          renderApp();
+        });
+        document.getElementById("btnRecordLab").addEventListener("click", () => {
+          const m = computeMicroscopeMetrics();
+          state.m3.records.push({
+            specimenId: m.spec.id,
+            specimenName: m.spec.name,
+            eyepiece: state.m3.eyepiece,
+            objective: state.m3.objective,
+            mTotal: m.mTotal,
+            fovUm: m.fovUm,
+            visibleCellCount: m.visibleCellCount,
+            quality: m.overallQuality,
+            mode: state.m3.electronMode ? "Elektron" : "Cahaya"
+          });
+          playTone("record");
+          if (state.m3.records.length >= 3) {
+            awardOnce("s3_rec", 70);
+          }
+          saveState();
+          renderApp();
+        });
+
+        const clearBtn = document.getElementById("btnClearRecords");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", () => {
+            playTone("click");
+            state.m3.records = [];
+            saveState();
+            renderApp();
+          });
+        }
+
+        const vb = document.getElementById("m3VarBebas");
+        const vt = document.getElementById("m3VarTerikat");
+        const vk = document.getElementById("m3VarKontrol");
+        const ln = document.getElementById("m3LabNote");
+        vb.addEventListener("input", () => { state.m3.varBebas = vb.value; saveState(); });
+        vt.addEventListener("input", () => { state.m3.varTerikat = vt.value; saveState(); });
+        vk.addEventListener("input", () => { state.m3.varKontrol = vk.value; saveState(); });
+        ln.addEventListener("input", () => { state.m3.labNote = ln.value; saveState(); });
+
+        document.getElementById("btnNext3").addEventListener("click", () => {
+          if (state.m3.records.length < 3) {
+            playTone("warn");
+            showMsg("stage3Msg", `Rekam minimal 3 percobaan terlebih dahulu (saat ini baru ${state.m3.records.length}/3).`, "err");
+            return;
+          }
+          if (!state.m3.varBebas.trim() || !state.m3.varTerikat.trim() || !state.m3.varKontrol.trim() || state.m3.labNote.trim().length < 5) {
+            playTone("warn");
+            showMsg("stage3Msg", "Isi variabel bebas, terikat, kontrol, dan catatan pengamatanmu sebelum lanjut.", "err");
+            return;
+          }
+          awardOnce("s3_done", 40);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 4);
+          state.currentStage = 4;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 4) {
+        renderDataChart();
+        const calcInp = document.getElementById("m4CalcInput");
+        const patInp = document.getElementById("m4Pattern");
+        calcInp.addEventListener("input", () => {
+          state.m4.calcAnswer = calcInp.value;
+          state.m4.calcChecked = false;
+          saveState();
+        });
+        patInp.addEventListener("input", () => { state.m4.patternInterpretation = patInp.value; saveState(); });
+
+        document.getElementById("btnCheckCalc").addEventListener("click", () => {
+          const sampleRec = state.m3.records[0] || { eyepiece: 10, objective: 40 };
+          const expected = sampleRec.eyepiece * sampleRec.objective;
+          const fb = document.getElementById("m4CalcFeedback");
+          if (Number(state.m4.calcAnswer) === expected) {
+            state.m4.calcChecked = true;
+            awardOnce("s4_calc", 40);
+            playTone("record");
+            fb.style.color = "#059669";
+            fb.textContent = `✓ Tepat! ${sampleRec.eyepiece} × ${sampleRec.objective} = ${expected}x.`;
+          } else {
+            playTone("warn");
+            fb.style.color = "#b45309";
+            fb.textContent = `Belum tepat. Kalikan ${sampleRec.eyepiece} dengan ${sampleRec.objective}.`;
+          }
+          saveState();
+        });
+
+        document.getElementById("btnNext4").addEventListener("click", () => {
+          if (!state.m4.calcChecked || state.m4.patternInterpretation.trim().length < 8) {
+            playTone("warn");
+            showMsg("stage4Msg", "Verifikasi hitungan perbesaran total hingga benar dan tulis interpretasi pola grafikmu.", "err");
+            return;
+          }
+          awardOnce("s4_done", 30);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 5);
+          state.currentStage = 5;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 5) {
+        const cA = document.getElementById("m5CaseA");
+        const cB = document.getElementById("m5CaseB");
+        const wSl = document.getElementById("m5Water");
+        const lSl = document.getElementById("m5Light");
+        const oSl = document.getElementById("m5O2");
+        const pEl = document.getElementById("m5Plan");
+        const rEl = document.getElementById("m5Reason");
+        const prEl = document.getElementById("m5Predict");
+
+        const updateM5Plant = () => {
+          const turgor = Math.round(Math.min(100, state.m5.simWaterPct * 0.75 + state.m5.simLightPct * 0.25));
+          const wv = document.getElementById("m5WaterVal");
+          const lv = document.getElementById("m5LightVal");
+          const po = document.getElementById("m5SimPlantOut");
+          if (wv) wv.textContent = `${state.m5.simWaterPct}%`;
+          if (lv) lv.textContent = `${state.m5.simLightPct}%`;
+          if (po) {
+            po.className = `feedback-box ${turgor >= 65 ? "feedback-ok" : "feedback-warn"}`;
+            po.textContent = `Status Vakuola & Kloroplas (Simulasi): ${turgor}% · ${turgor >= 65 ? "Turgid & Segar" : "Mulai Layu (Kurang Air)"}`;
+          }
+        };
+        const updateM5O2 = () => {
+          const o2 = Math.round(Math.min(100, state.m5.simOxygenPct * 0.9 + 10));
+          const ov = document.getElementById("m5O2Val");
+          const oo = document.getElementById("m5SimO2Out");
+          if (ov) ov.textContent = `${state.m5.simOxygenPct}%`;
+          if (oo) {
+            oo.className = `feedback-box ${o2 >= 70 ? "feedback-ok" : "feedback-warn"}`;
+            oo.textContent = `Suplai O2 ke Mitokondria Otot (Simulasi): ${o2}% · ${o2 >= 70 ? "Energi ATP Optimal" : "Respirasi Sel Melambat"}`;
+          }
+        };
+
+        cA.addEventListener("change", () => { state.m5.caseA_target = cA.value; saveState(); });
+        cB.addEventListener("change", () => { state.m5.caseB_target = cB.value; saveState(); });
+        wSl.addEventListener("input", () => { state.m5.simWaterPct = Number(wSl.value); saveState(); updateM5Plant(); });
+        lSl.addEventListener("input", () => { state.m5.simLightPct = Number(lSl.value); saveState(); updateM5Plant(); });
+        oSl.addEventListener("input", () => { state.m5.simOxygenPct = Number(oSl.value); saveState(); updateM5O2(); });
+        pEl.addEventListener("input", () => { state.m5.designPlan = pEl.value; saveState(); });
+        rEl.addEventListener("input", () => { state.m5.designReason = rEl.value; saveState(); });
+        prEl.addEventListener("input", () => { state.m5.designPrediction = prEl.value; saveState(); });
+
+        document.getElementById("btnNext5").addEventListener("click", () => {
+          if (!state.m5.caseA_target || !state.m5.caseB_target) {
+            playTone("warn");
+            showMsg("stage5Msg", "Pilih sel/organel target untuk Kasus A dan Kasus B.", "err");
+            return;
+          }
+          if (state.m5.caseA_target !== "vakuola_akar" || state.m5.caseB_target !== "eritrosit_bikonkaf") {
+            playTone("warn");
+            showMsg("stage5Msg", "Periksa kembali pilihan sel targetmu: untuk layu tumbuhan periksa Sel Rambut Akar & Vakuola; untuk oksigen periksa Sel Darah Merah.", "warn");
+            return;
+          }
+          if (state.m5.designPlan.trim().length < 8 || state.m5.designReason.trim().length < 8 || state.m5.designPrediction.trim().length < 6) {
+            playTone("warn");
+            showMsg("stage5Msg", "Lengkapi rancangan solusi, alasan ilmiah, dan prediksi hasil.", "err");
+            return;
+          }
+          awardOnce("s5_done", 60);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 6);
+          state.currentStage = 6;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 6) {
+        document.querySelectorAll("[data-m6-verdict]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            state.m6.hypothesisVerdict = btn.getAttribute("data-m6-verdict");
+            saveState();
+            renderApp();
+          });
+        });
+        document.querySelectorAll("[data-m6-rating]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            state.m6.selfRating = btn.getAttribute("data-m6-rating");
+            saveState();
+            renderApp();
+          });
+        });
+        const cEl = document.getElementById("m6Conclusion");
+        const dEl = document.getElementById("m6Daily");
+        const sEl = document.getElementById("m6Str");
+        const nEl = document.getElementById("m6Next");
+        cEl.addEventListener("input", () => { state.m6.conclusionText = cEl.value; saveState(); });
+        dEl.addEventListener("input", () => { state.m6.dailyLifeLink = dEl.value; saveState(); });
+        sEl.addEventListener("input", () => { state.m6.reflectionStrength = sEl.value; saveState(); });
+        nEl.addEventListener("input", () => { state.m6.reflectionNext = nEl.value; saveState(); });
+
+        document.getElementById("btnNext6").addEventListener("click", () => {
+          if (!state.m6.hypothesisVerdict || !state.m6.selfRating || state.m6.conclusionText.trim().length < 8 || state.m6.dailyLifeLink.trim().length < 6) {
+            playTone("warn");
+            showMsg("stage6Msg", "Lengkapi evaluasi hipotesis, kesimpulan, kaitan sehari-hari, dan refleksi pemahaman diri.", "err");
+            return;
+          }
+          awardOnce("s6_done", 50);
+          playTone("win");
+          state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 7);
+          state.currentStage = 7;
+          saveState();
+          renderApp();
+        });
+      }
+
+      if (stage === 7) {
+        document.querySelectorAll("[data-hint-q]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            playTone("click");
+            const qId = btn.getAttribute("data-hint-q");
+            state.m7.hintsUsed[qId] = Math.min(2, (state.m7.hintsUsed[qId] || 0) + 1);
+            saveState();
+            renderApp();
+          });
+        });
+        document.querySelectorAll("[data-quiz-q]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (state.m7.submitted) return;
+            playTone("click");
+            const qId = btn.getAttribute("data-quiz-q");
+            const oIdx = Number(btn.getAttribute("data-quiz-opt"));
+            state.m7.answers[qId] = oIdx;
+            saveState();
+            renderApp();
+          });
+        });
+        const subBtn = document.getElementById("btnSubmitQuiz");
+        if (subBtn) {
+          subBtn.addEventListener("click", () => {
+            const qs = APP_CONFIG.quizQuestions;
+            const missing = qs.filter(q => state.m7.answers[q.id] === undefined);
+            if (missing.length > 0) {
+              playTone("warn");
+              showMsg("stage7Msg", `Masih ada ${missing.length} soal yang belum dipilih jawabannya.`, "err");
+              return;
+            }
+            let correctCount = 0;
+            qs.forEach(q => {
+              const ch = state.m7.answers[q.id];
+              if (q.options[ch] && q.options[ch].ok) correctCount++;
+            });
+            state.m7.submitted = true;
+            state.m7.quizScore = Math.round((correctCount / qs.length) * 100);
+            awardOnce("s7_done", correctCount * 20);
+            playTone("win");
+            launchConfetti();
+            state.maxUnlockedStage = Math.max(state.maxUnlockedStage, 8);
+            saveState();
+            renderApp();
+          });
+        }
+        const n7 = document.getElementById("btnNext7");
+        if (n7) {
+          n7.addEventListener("click", () => {
+            playTone("click");
+            state.currentStage = 8;
+            saveState();
+            renderApp();
+          });
+        }
+      }
+
+      if (stage === 8) {
+        renderDataChart();
+        const pdfBtn = document.getElementById("btnDownloadPdf");
+        if (pdfBtn) {
+          pdfBtn.addEventListener("click", generatePDF);
+        }
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EKSPOR PDF RAPI DENGAN jsPDF + AutoTable
+     * =========================================================================
+     */
+    function generatePDF() {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showMsg("pdfStatusMsg", "Pustaka PDF (jsPDF) belum termuat. Periksa koneksi internetmu lalu muat ulang halaman.", "err");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const usableW = pageW - margin * 2;
+      let y = 18;
+
+      function ensureSpace(neededMm) {
+        if (y + neededMm > pageH - 18) {
+          doc.addPage();
+          y = 18;
+        }
+      }
+
+      function addHeading(text) {
+        ensureSpace(14);
+        doc.setFillColor(239, 246, 255);
+        doc.roundedRect(margin, y - 5, usableW, 8.5, 2, 2, "F");
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(11);
+        doc.setTextColor(30, 58, 138);
+        doc.text(text, margin + 3, y + 1);
+        y += 8;
+      }
+
+      function addKeyVal(label, val) {
+        const cleanVal = String(val || "-").trim() || "-";
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(9.5);
+        doc.setTextColor(15, 23, 42);
+        const lines = doc.splitTextToSize(`${label}: ${cleanVal}`, usableW);
+        ensureSpace(lines.length * 4.8 + 2);
+        doc.setFont("helvetica", "normal");
+        doc.text(lines, margin, y);
+        y += lines.length * 4.8 + 1.5;
+      }
+
+      // Header Dokumen
+      doc.setFillColor(37, 99, 235);
+      doc.rect(0, 0, pageW, 24, "F");
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(255, 255, 255);
+      doc.text("LAPORAN LKPD LAB MAYA · DETEKTIF SEL", margin, 11);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.text(`${APP_CONFIG.subject} · Topik: ${APP_CONFIG.topic}`, margin, 17.5);
+      y = 32;
+
+      // Identitas Siswa & Tanggal Cetak
+      addHeading("Identitas Siswa & Tujuan Pembelajaran");
+      addKeyVal("Nama Siswa", state.student.name);
+      addKeyVal("Kelas / Absen", `${state.student.className} / No. ${state.student.absentNo}`);
+      addKeyVal("Tanggal Pengerjaan", state.student.dateStr);
+      addKeyVal("Tanggal Cetak PDF", getTodayId());
+      APP_CONFIG.learningObjectives.forEach(tp => addKeyVal("Tujuan", tp));
+      y += 2;
+
+      // Misi 1
+      addHeading("Misi 1: Temukan Masalah");
+      addKeyVal("Pertanyaan Investigasi", state.m1.focusQuestion);
+      addKeyVal("Pilihan Hipotesis", state.m1.hypothesisChoice);
+      addKeyVal("Alasan Dugaan Awal", state.m1.hypothesisNote);
+      y += 2;
+
+      // Misi 2
+      addHeading("Misi 2: Konsep Sel 3D & Organisasi Kehidupan");
+      addKeyVal("Klasifikasi Organel", `Dinding Sel=${state.m2.sortAnswers.dinding}, Kloroplas=${state.m2.sortAnswers.kloroplas}, Sentriol=${state.m2.sortAnswers.sentriol}, Mitokondria=${state.m2.sortAnswers.mitokondria}`);
+      addKeyVal("Urutan Organisasi Kehidupan", state.m2.orgOrder.join(" -> "));
+      y += 2;
+
+      // Misi 3 & Tabel Data Simulasi
+      addHeading("Misi 3: Lab Maya Mikroskop (Data Simulasi)");
+      addKeyVal("Variabel Bebas", state.m3.varBebas);
+      addKeyVal("Variabel Terikat", state.m3.varTerikat);
+      addKeyVal("Variabel Kontrol", state.m3.varKontrol);
+      addKeyVal("Catatan Pengamatan", state.m3.labNote);
+
+      if (typeof doc.autoTable === "function") {
+        ensureSpace(28);
+        doc.autoTable({
+          startY: y,
+          margin: { left: margin, right: margin },
+          headStyles: { fillColor: [37, 99, 235], fontSize: 8.5 },
+          bodyStyles: { fontSize: 8.2 },
+          head: [["No", "Spesimen (Data Simulasi)", "Okuler", "Objektif", "Perbesaran", "Medan Pandang", "Jml Sel", "Ketajaman"]],
+          body: state.m3.records.map((r, i) => [
+            i + 1,
+            r.specimenName,
+            `${r.eyepiece}x`,
+            `${r.objective}x`,
+            `${r.mTotal}x`,
+            `${r.fovUm} um`,
+            `~${r.visibleCellCount}`,
+            `${r.quality}% (${r.mode})`
+          ])
+        });
+        y = doc.lastAutoTable.finalY + 7;
+      }
+
+      // Misi 4 & Gambar Grafik Canvas
+      addHeading("Misi 4: Olah Data & Grafik (Data Simulasi)");
+      addKeyVal("Verifikasi Hitungan Perbesaran Total", state.m4.calcAnswer);
+      addKeyVal("Interpretasi Pola Grafik", state.m4.patternInterpretation);
+
+      const chartCanvas = document.getElementById("dataChartCanvas");
+      if (chartCanvas) {
+        ensureSpace(68);
+        const imgData = chartCanvas.toDataURL("image/png");
+        const imgW = usableW * 0.88;
+        const imgH = (chartCanvas.height / chartCanvas.width) * imgW;
+        doc.addImage(imgData, "PNG", margin + (usableW - imgW) / 2, y, imgW, imgH);
+        y += imgH + 6;
+      }
+
+      // Misi 5
+      addHeading("Misi 5: Rancang Solusi Bio-Inovasi");
+      addKeyVal("Target Sel Kasus A (Tumbuhan)", state.m5.caseA_target);
+      addKeyVal("Target Sel Kasus B (Hewan)", state.m5.caseB_target);
+      addKeyVal("Rancangan Solusi", state.m5.designPlan);
+      addKeyVal("Alasan Ilmiah", state.m5.designReason);
+      addKeyVal("Prediksi Hasil", state.m5.designPrediction);
+      y += 2;
+
+      // Misi 6
+      addHeading("Misi 6: Simpulan & Refleksi");
+      addKeyVal("Evaluasi Hipotesis Awal", state.m6.hypothesisVerdict);
+      addKeyVal("Kesimpulan Utama", state.m6.conclusionText);
+      addKeyVal("Kaitan Kehidupan Sehari-hari", state.m6.dailyLifeLink);
+      addKeyVal("Refleksi Pemahaman", `${state.m6.selfRating} | Dikuasai: ${state.m6.reflectionStrength || "-"} | Ingin dipelajari: ${state.m6.reflectionNext || "-"}`);
+      y += 2;
+
+      // Misi 7 & Skor Lencana
+      addHeading("Misi 7 & Rekap Capaian Detektif");
+      addKeyVal("Skor Evaluasi Akhir", `${state.m7.quizScore} / 100`);
+      addKeyVal("Total Poin & Peringkat", `${state.points} Poin · ${getDetectiveLevel(state.points)}`);
+      const unlockedBadges = computeUnlockedBadges();
+      const badgeNames = APP_CONFIG.badges.filter(b => unlockedBadges[b.id]).map(b => b.name).join(", ");
+      addKeyVal("Lencana Diraih", badgeNames || "-");
+
+      const safeName = (state.student.name || "Siswa").trim().replace(/[^a-zA-Z0-9_-]+/g, "_");
+      const filename = `LKPD_PengenalanSel_${safeName}.pdf`;
+      doc.save(filename);
+      playTone("win");
+      showMsg("pdfStatusMsg", `✓ File <strong>${escapeHtml(filename)}</strong> berhasil dibuat dan diunduh!`, "ok");
+    }
+
+    /**
+     * =========================================================================
+     * KONTROL BACKSOUND LAGU & UTILITAS GLOBAL (FONT, SUARA, MULAI ULANG)
+     * =========================================================================
+     */
+    const bgMusicEl = document.getElementById("bgMusic");
+    if (bgMusicEl) {
+      bgMusicEl.volume = 0.28;
+    }
+
+    function syncBgMusic() {
+      if (!bgMusicEl) return;
+      const shouldPlay = state.soundEnabled && state.currentStage < 8;
+      if (!shouldPlay) {
+        bgMusicEl.pause();
+        if (state.currentStage >= 8) {
+          bgMusicEl.currentTime = 0;
+        }
+        return;
+      }
+      if (bgMusicEl.paused) {
+        const playPromise = bgMusicEl.play();
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {
+            // Browser menunda autoplay hingga interaksi pengguna pertama
+          });
+        }
+      }
+    }
+
+    function unlockBgMusicOnGesture() {
+      syncBgMusic();
+    }
+    document.addEventListener("pointerdown", unlockBgMusicOnGesture, { passive: true });
+    document.addEventListener("keydown", unlockBgMusicOnGesture, { passive: true });
+
+    function applyFontClass() {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove("font-sm", "font-md", "font-lg");
+      htmlEl.classList.add(`font-${state.fontScale}`);
+    }
+
+    document.getElementById("btnFontCycle").addEventListener("click", () => {
+      playTone("click");
+      const order = ["md", "lg", "sm"];
+      const next = order[(order.indexOf(state.fontScale) + 1) % order.length];
+      state.fontScale = next;
+      applyFontClass();
+      saveState();
+    });
+
+    document.getElementById("btnSoundToggle").addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      saveState();
+      syncBgMusic();
+      if (state.soundEnabled) playTone("click");
+    });
+
+    document.getElementById("btnResetAsk").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.remove("hidden");
+    });
+    document.getElementById("btnResetCancel").addEventListener("click", () => {
+      document.getElementById("resetModal").classList.add("hidden");
+    });
+    document.getElementById("btnResetConfirm").addEventListener("click", () => {
+      try { localStorage.removeItem(APP_CONFIG.storageKey); } catch (e) {}
+      state = createDefaultState();
+      if (bgMusicEl) bgMusicEl.currentTime = 0;
+      applyFontClass();
+      saveState();
+      document.getElementById("resetModal").classList.add("hidden");
+      renderApp();
+    });
+
+    // Inisialisasi Awal
+    applyFontClass();
+    renderApp();
+  </script>
+</body>
+</html>
